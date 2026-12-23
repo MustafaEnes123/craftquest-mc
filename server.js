@@ -6,12 +6,16 @@ import { initializeApp as initializeAdminApp, getApps } from 'firebase-admin/app
 import { getAuth as getAdminAuth } from 'firebase-admin/auth';
 import { getFirestore as getAdminFirestore } from 'firebase-admin/firestore';
 import { getMinecraftVersions, fetchWikiSpotlight } from './lib/minecraftVersions.js';
-import { generateQuestPack, WORLD_AGE_ERAS } from './lib/questEngine.js';
+import {
+  generateQuestPack,
+  generateQuestImage,
+  testGeminiConnection,
+  WORLD_AGE_ERAS
+} from './lib/questEngine.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-// Load Firebase applet config for projectId & named Firestore Enterprise database ID
 const firebaseConfigPath = path.join(__dirname, 'firebase-applet-config.json');
 const firebaseConfig = JSON.parse(fs.readFileSync(firebaseConfigPath, 'utf8'));
 
@@ -30,9 +34,8 @@ try {
 }
 
 const app = express();
-app.use(express.json({ limit: '64kb' }));
+app.use(express.json({ limit: '128kb' }));
 
-// Security headers
 app.use((req, res, next) => {
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
@@ -77,6 +80,19 @@ app.get('/api/minecraft/wiki-spotlight', async (req, res) => {
   }
 });
 
+app.post('/api/ai/test', async (req, res) => {
+  try {
+    const userGeminiKey = typeof req.headers['x-gemini-api-key'] === 'string'
+      ? req.headers['x-gemini-api-key'].trim()
+      : '';
+    const result = await testGeminiConnection(userGeminiKey);
+    res.json(result);
+  } catch (err) {
+    console.error('[api/ai/test]', err);
+    res.status(500).json({ ok: false, message: 'Failed to test Gemini connection.' });
+  }
+});
+
 app.post('/api/quests/generate', async (req, res) => {
   try {
     const body = req.body && typeof req.body === 'object' ? req.body : {};
@@ -90,7 +106,6 @@ app.post('/api/quests/generate', async (req, res) => {
       ? body.excludeTitles.slice(0, 30).map((t) => String(t))
       : [];
 
-    // If caller sends a verified Firebase ID token, also exclude their saved/completed quests from Firestore
     const authHeader = req.headers.authorization || '';
     if (authHeader.startsWith('Bearer ') && adminAuth && adminDb) {
       const idToken = authHeader.slice(7).trim();
@@ -149,7 +164,27 @@ app.post('/api/quests/generate', async (req, res) => {
   }
 });
 
-// Serve built Vite frontend
+app.post('/api/quests/generate-image', async (req, res) => {
+  try {
+    const body = req.body && typeof req.body === 'object' ? req.body : {};
+    const userGeminiKey = typeof req.headers['x-gemini-api-key'] === 'string'
+      ? req.headers['x-gemini-api-key'].trim()
+      : '';
+
+    const result = await generateQuestImage({
+      prompt: String(body.prompt || '').slice(0, 700),
+      title: String(body.title || '').slice(0, 140),
+      tagline: String(body.tagline || '').slice(0, 300),
+      apiKey: userGeminiKey
+    });
+
+    res.json(result);
+  } catch (err) {
+    console.error('[api/quests/generate-image]', err);
+    res.status(500).json({ ok: false, reason: 'server_error', message: 'Image generation failed.' });
+  }
+});
+
 const distDir = path.join(__dirname, 'dist');
 app.use(express.static(distDir, { maxAge: '1h' }));
 

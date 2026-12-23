@@ -16,7 +16,11 @@ const IMAGE_MAP = {
   'redstone-vault': '/images/redstone-vault.jpg',
   'server-plaza': '/images/server-plaza.jpg',
   wilderness: '/images/wilderness.jpg',
-  'lore-museum': '/images/lore-museum.jpg'
+  'lore-museum': '/images/lore-museum.jpg',
+  'nether-station': '/images/nether-station.jpg',
+  'sky-airship': '/images/sky-airship.jpg',
+  'pale-garden': '/images/pale-garden.jpg',
+  'ocean-dome': '/images/ocean-dome.jpg'
 };
 
 const AGE_ERA_DESCRIPTIONS = {
@@ -69,6 +73,10 @@ const PLAYER_LABELS = {
   server: 'Full Server (6+P)'
 };
 
+function readStoredGeminiKey() {
+  return localStorage.getItem('craftquest_gemini_key') || sessionStorage.getItem('craftquest_gemini_key') || '';
+}
+
 const state = {
   worldAge: 6,
   edition: 'java',
@@ -85,7 +93,12 @@ const state = {
   featuredIndex: 0,
   recentTitles: [],
   hasServerAiKey: false,
-  userGeminiKey: sessionStorage.getItem('craftquest_gemini_key') || '',
+  userGeminiKey: readStoredGeminiKey(),
+  rememberKey: Boolean(localStorage.getItem('craftquest_gemini_key') || !sessionStorage.getItem('craftquest_gemini_key')),
+  autoGenerateArt: localStorage.getItem('craftquest_auto_art') !== 'false',
+  generatedArtCache: new Map(), // quest.id -> dataUrl
+  renderingArtIds: new Set(),
+  artQuotaWarningShown: false,
   currentUser: null,
   savedQuests: [],
   logFilter: 'all',
@@ -114,7 +127,11 @@ function showToast(message) {
   region.appendChild(node);
   setTimeout(() => {
     node.remove();
-  }, 3600);
+  }, 3800);
+}
+
+function hasActiveAiKey() {
+  return Boolean(state.hasServerAiKey || state.userGeminiKey);
 }
 
 function showAuthFallbackBanner(reasonText) {
@@ -153,17 +170,42 @@ async function handleSignInFlow() {
 function updateAiIndicator() {
   const dot = el('ai-mode-indicator');
   const statusText = el('ai-status-text');
-  const liveAi = Boolean(state.hasServerAiKey || state.userGeminiKey);
+  const forgeBanner = el('forge-ai-banner');
+  const forgeBadge = el('forge-ai-badge');
+  const forgeText = el('forge-ai-text');
+  const forgeBtnLabel = el('forge-connect-ai-label');
 
+  const liveAi = hasActiveAiKey();
   dot.classList.toggle('mc-status-square--gold', liveAi);
+
+  if (forgeBanner) {
+    forgeBanner.classList.toggle('mc-ai-callout--active', liveAi);
+    if (liveAi) {
+      forgeBadge.textContent = 'LIVE GEMINI AI ACTIVE';
+      forgeBadge.className = 'mc-pixel-tag mc-pixel-tag--green';
+      forgeText.textContent = state.autoGenerateArt
+        ? 'Gemini 3.8 Flash AI is crafting unique custom quests for every roll and automatically generating custom AI Minecraft voxel artwork in the background!'
+        : 'Gemini 3.8 Flash AI is crafting unique custom quests for every roll (background AI voxel art is set to on-demand).';
+      forgeBtnLabel.textContent = 'AI SETTINGS';
+    } else {
+      forgeBadge.textContent = 'BUILT-IN TEMPLATE MODE';
+      forgeBadge.className = 'mc-pixel-tag mc-pixel-tag--gold';
+      forgeText.textContent =
+        'No Gemini API key connected yet — showing built-in quests & static artwork. Connect your Gemini key (free tier available on Google AI Studio) for unlimited creative AI quests + background AI voxel artwork!';
+      forgeBtnLabel.textContent = 'CONNECT GEMINI AI';
+    }
+  }
 
   if (statusText) {
     if (state.userGeminiKey) {
-      statusText.textContent = 'LIVE AI + WEB GROUNDING ACTIVE (Using your session Gemini API key + live Mojang & Minecraft Wiki data).';
+      statusText.textContent =
+        'LIVE GEMINI 3.8 FLASH AI ACTIVE (Using your personal Gemini key + live Mojang & Minecraft Wiki data + Nano Banana background voxel artwork).';
     } else if (state.hasServerAiKey) {
-      statusText.textContent = 'LIVE AI + WEB GROUNDING ACTIVE (Server Gemini AI with Google Search + live Mojang & Minecraft Wiki data).';
+      statusText.textContent =
+        'LIVE GEMINI 3.8 FLASH AI ACTIVE (Server Gemini AI + live Mojang & Minecraft Wiki data + Nano Banana voxel artwork).';
     } else {
-      statusText.textContent = 'LIVE VERSION QUEST ENGINE ACTIVE (Live Mojang manifests & Minecraft Wiki synced — add a Gemini API key below anytime for custom AI + Google Search grounding).';
+      statusText.textContent =
+        'BUILT-IN TEMPLATE MODE (Live Mojang versions & Minecraft Wiki are synced, but AI generation & AI voxel artwork are off until you paste a Gemini API key below).';
     }
   }
 }
@@ -287,9 +329,7 @@ async function loadVersionSpotlight(edition, version) {
     el('intel-wiki-link').href = sp?.wikiUrl || 'https://minecraft.wiki';
 
     const list = el('intel-features-list');
-    list.innerHTML = (v.features || [])
-      .map((feat) => `<li>${escapeHtml(feat)}</li>`)
-      .join('');
+    list.innerHTML = (v.features || []).map((feat) => `<li>${escapeHtml(feat)}</li>`).join('');
   } catch {
     // Keep existing spotlight content gracefully
   }
@@ -383,21 +423,78 @@ function buildDiscordSummary(quest) {
   ].join('\n');
 }
 
+async function generateArtForQuest(quest, { force = false, silent = false } = {}) {
+  if (!quest || !quest.id) return;
+  if (!hasActiveAiKey()) {
+    if (!silent) {
+      el('ai-settings-dialog').showModal();
+      showToast('Connect your Gemini API key to generate custom AI voxel artwork!');
+    }
+    return;
+  }
+  if (!force && state.generatedArtCache.has(quest.id)) return;
+  if (state.renderingArtIds.has(quest.id)) return;
+
+  state.renderingArtIds.add(quest.id);
+  renderMissionPack();
+
+  try {
+    const headers = { 'Content-Type': 'application/json' };
+    if (state.userGeminiKey) {
+      headers['X-Gemini-Api-Key'] = state.userGeminiKey;
+    }
+
+    const res = await fetch('/api/quests/generate-image', {
+      method: 'POST',
+      headers,
+      body: JSON.stringify({
+        prompt: quest.imagePrompt || '',
+        title: quest.title,
+        tagline: quest.tagline
+      })
+    });
+
+    const data = await res.json();
+    if (data?.ok && data.dataUrl) {
+      state.generatedArtCache.set(quest.id, data.dataUrl);
+      if (!silent) showToast('Custom AI voxel artwork rendered!');
+    } else if (!silent) {
+      showToast(data?.message || 'Could not generate AI artwork right now.');
+    } else if (data?.reason === 'image_quota' && !state.artQuotaWarningShown) {
+      state.artQuotaWarningShown = true;
+      showToast('AI text quests active! (AI image generation requires paid credits on your Gemini key.)');
+    }
+  } catch {
+    if (!silent) showToast('Image generation timed out — keeping concept artwork.');
+  } finally {
+    state.renderingArtIds.delete(quest.id);
+    renderMissionPack();
+  }
+}
+
 function renderMissionPack() {
   const featuredEl = el('featured-quest-card');
   const altGridEl = el('alternate-quests-grid');
   if (!state.currentPack.length) return;
 
   const quest = state.currentPack[state.featuredIndex] || state.currentPack[0];
-  const imgSrc = IMAGE_MAP[quest.imageKey] || IMAGE_MAP['hero-world'];
+  const customArtUrl = state.generatedArtCache.get(quest.id);
+  const imgSrc = customArtUrl || IMAGE_MAP[quest.imageKey] || IMAGE_MAP['hero-world'];
+  const isRenderingArt = state.renderingArtIds.has(quest.id);
   const alreadySaved = state.savedQuests.some((sq) => sq.title === quest.title);
+  const aiConnected = hasActiveAiKey();
 
   featuredEl.innerHTML = `
     <div class="mc-featured-quest__grid">
       <div class="mc-featured-quest__media">
         <div class="mc-featured-quest__img-wrap">
+          ${isRenderingArt ? '<span class="mc-art-rendering-badge">RENDERING CUSTOM AI VOXEL ART...</span>' : ''}
+          <button type="button" id="render-quest-art-btn" class="mc-art-action-btn" ${isRenderingArt ? 'disabled' : ''}>
+            ${isRenderingArt ? 'RENDERING...' : customArtUrl ? 'REGENERATE AI ART' : aiConnected ? 'RENDER CUSTOM AI ART' : 'ENABLE AI ART'}
+          </button>
           <img src="${escapeHtml(imgSrc)}" alt="${escapeHtml(quest.title)}" class="mc-featured-quest__img">
           <div class="mc-featured-quest__img-overlay">
+            ${customArtUrl ? '<span class="mc-pixel-tag mc-pixel-tag--gold">AI GENERATED VOXEL ART</span>' : ''}
             <span class="mc-pixel-tag mc-pixel-tag--gold">${escapeHtml(quest.eraLabel)}</span>
             <span class="mc-pixel-tag mc-pixel-tag--green">${escapeHtml(quest.edition.toUpperCase())} ${escapeHtml(quest.version)}</span>
             <span class="mc-pixel-tag mc-pixel-tag--white">${escapeHtml(quest.difficulty)}</span>
@@ -413,7 +510,9 @@ function renderMissionPack() {
         <div class="mc-featured-quest__badges">
           <span class="mc-pixel-tag mc-pixel-tag--dark">${escapeHtml(PLAYER_LABELS[quest.players] || quest.players)}</span>
           <span class="mc-pixel-tag mc-pixel-tag--dark">${escapeHtml(quest.estimatedTime)}</span>
-          <span class="mc-pixel-tag mc-pixel-tag--dark">${quest.sourceMode === 'ai_web' ? 'LIVE AI + WEB GROUNDED' : 'LIVE VERSION ENGINE'}</span>
+          <span class="mc-pixel-tag ${quest.sourceMode === 'ai_web' ? 'mc-pixel-tag--gold' : 'mc-pixel-tag--dark'}">
+            ${quest.sourceMode === 'ai_web' ? `LIVE AI · ${escapeHtml(quest.aiModel || 'GEMINI')}` : 'BUILT-IN TEMPLATE'}
+          </span>
         </div>
 
         <h3 class="mc-featured-quest__title">${escapeHtml(quest.title)}</h3>
@@ -456,6 +555,9 @@ function renderMissionPack() {
     </div>
   `;
 
+  el('render-quest-art-btn')?.addEventListener('click', () => {
+    generateArtForQuest(quest, { force: true, silent: false });
+  });
   el('save-featured-quest-btn')?.addEventListener('click', () => handleSaveQuest(quest));
   el('open-featured-blueprint-btn')?.addEventListener('click', () => openBlueprintDialog(quest));
   el('copy-featured-discord-btn')?.addEventListener('click', async () => {
@@ -467,14 +569,13 @@ function renderMissionPack() {
     }
   });
 
-  // Render the 2 alternate cards
   const alternates = state.currentPack
     .map((q, idx) => ({ q, idx }))
     .filter((entry) => entry.idx !== state.featuredIndex);
 
   altGridEl.innerHTML = alternates
     .map(({ q, idx }) => {
-      const thumb = IMAGE_MAP[q.imageKey] || IMAGE_MAP['hero-world'];
+      const thumb = state.generatedArtCache.get(q.id) || IMAGE_MAP[q.imageKey] || IMAGE_MAP['hero-world'];
       return `
         <button type="button" class="mc-news-tile" data-swap-index="${idx}">
           <div class="mc-news-tile__media">
@@ -500,8 +601,12 @@ function renderMissionPack() {
   altGridEl.querySelectorAll('.mc-news-tile').forEach((tile) => {
     tile.addEventListener('click', () => {
       state.featuredIndex = Number(tile.dataset.swapIndex);
+      const selected = state.currentPack[state.featuredIndex];
       renderMissionPack();
       el('featured-quest-card').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      if (selected && hasActiveAiKey() && state.autoGenerateArt && !state.generatedArtCache.has(selected.id)) {
+        generateArtForQuest(selected, { force: false, silent: true });
+      }
     });
   });
 }
@@ -518,7 +623,6 @@ async function generateQuests({ surprise = false } = {}) {
   surpriseBtns.forEach((b) => { if (b) b.disabled = true; });
 
   if (surprise) {
-    // Give tactile feedback by randomizing mood & focus visually when Surprise Me is pressed
     const moods = ['chill', 'creative', 'technical', 'adventurous', 'chaotic', 'nostalgic'];
     const cats = ['any', 'building', 'redstone', 'exploration', 'lore', 'minigames', 'revival', 'challenge'];
     state.mood = moods[Math.floor(Math.random() * moods.length)];
@@ -542,7 +646,7 @@ async function generateQuests({ surprise = false } = {}) {
     }
 
     const excludeTitles = [
-      ...state.recentTitles.slice(-12),
+      ...state.recentTitles.slice(-15),
       ...state.savedQuests.filter((q) => q.status === 'completed').map((q) => q.title)
     ];
 
@@ -577,8 +681,8 @@ async function generateQuests({ surprise = false } = {}) {
         state.recentTitles.push(q.title);
       }
     });
-    if (state.recentTitles.length > 18) {
-      state.recentTitles = state.recentTitles.slice(-18);
+    if (state.recentTitles.length > 24) {
+      state.recentTitles = state.recentTitles.slice(-24);
     }
 
     const ageStr = state.worldAge >= 10 ? '10+ year' : `${state.worldAge}-year`;
@@ -588,7 +692,10 @@ async function generateQuests({ surprise = false } = {}) {
     el('mission-pack-summary').textContent = `${surprise ? 'SURPRISE ROLL · ' : ''}Tailored for a ${ageStr} ${eraPhrase} · ${PLAYER_LABELS[state.players]} · ${editionStr} ${data.versionMeta?.id || state.version} (${data.versionMeta?.dropName || ''})`;
 
     const badge = el('engine-mode-badge');
-    badge.textContent = data.engineUsed === 'ai_web' ? 'LIVE AI + WEB GROUNDING' : 'LIVE VERSION ENGINE';
+    badge.textContent =
+      data.engineUsed === 'ai_web'
+        ? `LIVE AI · ${(data.aiModel || 'GEMINI').toUpperCase()}${data.usedSearchGrounding ? ' + WEB SEARCH' : ''}`
+        : 'BUILT-IN TEMPLATE ENGINE';
     badge.className = data.engineUsed === 'ai_web' ? 'mc-pixel-tag mc-pixel-tag--gold' : 'mc-pixel-tag mc-pixel-tag--dark';
 
     if (data.aiWarning) {
@@ -597,6 +704,11 @@ async function generateQuests({ surprise = false } = {}) {
     }
 
     renderMissionPack();
+
+    // Automatically trigger background AI voxel image generation for the featured quest when Gemini AI is active!
+    if (hasActiveAiKey() && state.autoGenerateArt && state.currentPack[0]) {
+      generateArtForQuest(state.currentPack[0], { force: false, silent: true });
+    }
   } catch {
     noticeBanner.textContent = 'Could not reach the quest generator right now. Please try again.';
     noticeBanner.hidden = false;
@@ -839,7 +951,6 @@ function renderAuthAndQuestLog() {
 }
 
 function setupDialogLightDismissFallback() {
-  // Modern Web Guidance dialog fallback for browsers without closedby="any"
   if (!('closedBy' in HTMLDialogElement.prototype)) {
     const outside = (e, dialog) => {
       const r = dialog.getBoundingClientRect();
@@ -863,11 +974,20 @@ function setupDialogLightDismissFallback() {
   });
 }
 
+function openAiSettingsDialog() {
+  const aiDialog = el('ai-settings-dialog');
+  el('gemini-key-input').value = state.userGeminiKey;
+  el('remember-key-checkbox').checked = state.rememberKey;
+  el('auto-art-checkbox').checked = state.autoGenerateArt;
+  el('ai-test-result').hidden = true;
+  updateAiIndicator();
+  aiDialog.showModal();
+}
+
 async function init() {
   setupDialogLightDismissFallback();
   syncSliderUI(state.worldAge);
 
-  // Hero scene thumbnail switcher
   document.querySelectorAll('.mc-hero-thumb').forEach((thumb) => {
     thumb.addEventListener('click', () => {
       const img = el('hero-art-img');
@@ -881,7 +1001,6 @@ async function init() {
     });
   });
 
-  // World Age slider & year tick buttons
   const slider = el('world-age-slider');
   slider.addEventListener('input', () => syncSliderUI(slider.value));
 
@@ -889,7 +1008,6 @@ async function init() {
     btn.addEventListener('click', () => syncSliderUI(btn.dataset.age));
   });
 
-  // Choice tiles (edition, players, scale, mood, category)
   document.querySelectorAll('.mc-choice-tile[data-group]').forEach((btn) => {
     btn.addEventListener('click', () => {
       const { group, value } = btn.dataset;
@@ -902,7 +1020,6 @@ async function init() {
     });
   });
 
-  // Version dropdown & refresh
   el('mc-version-select').addEventListener('change', (e) => {
     state.version = e.target.value;
     loadVersionSpotlight(state.edition, state.version);
@@ -916,7 +1033,6 @@ async function init() {
     state.customNote = e.target.value;
   });
 
-  // Form submit & Surprise Me buttons
   el('quest-forge-form').addEventListener('submit', (e) => {
     e.preventDefault();
     el('mission-pack').scrollIntoView({ behavior: 'smooth' });
@@ -942,38 +1058,72 @@ async function init() {
     generateQuests({ surprise: false });
   });
 
-  // AI Engine Settings dialog
-  const aiDialog = el('ai-settings-dialog');
-  el('open-ai-settings-btn').addEventListener('click', () => {
-    el('gemini-key-input').value = state.userGeminiKey;
-    updateAiIndicator();
-    aiDialog.showModal();
+  // AI Engine Settings dialog triggers
+  el('open-ai-settings-btn').addEventListener('click', openAiSettingsDialog);
+  el('forge-connect-ai-btn').addEventListener('click', openAiSettingsDialog);
+
+  el('test-gemini-key-btn').addEventListener('click', async () => {
+    const key = el('gemini-key-input').value.trim();
+    const box = el('ai-test-result');
+    box.hidden = false;
+    box.textContent = 'Testing connection to Gemini 3.8 Flash...';
+    try {
+      const res = await fetch('/api/ai/test', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          ...(key ? { 'X-Gemini-Api-Key': key } : {})
+        }
+      });
+      const data = await res.json();
+      box.textContent = data.ok ? `✓ ${data.message}` : `✕ ${data.message}`;
+    } catch {
+      box.textContent = '✕ Could not reach the backend to test key.';
+    }
   });
 
   el('ai-key-form').addEventListener('submit', (e) => {
     e.preventDefault();
     const key = el('gemini-key-input').value.trim();
+    const remember = el('remember-key-checkbox').checked;
+    const autoArt = el('auto-art-checkbox').checked;
+
     state.userGeminiKey = key;
+    state.rememberKey = remember;
+    state.autoGenerateArt = autoArt;
+    state.artQuotaWarningShown = false;
+
+    localStorage.setItem('craftquest_auto_art', String(autoArt));
+    localStorage.removeItem('craftquest_gemini_key');
+    sessionStorage.removeItem('craftquest_gemini_key');
+
     if (key) {
-      sessionStorage.setItem('craftquest_gemini_key', key);
-      showToast('Live Gemini AI + Web Grounding enabled for this session!');
+      if (remember) localStorage.setItem('craftquest_gemini_key', key);
+      else sessionStorage.setItem('craftquest_gemini_key', key);
+      showToast('Gemini 3.8 Flash AI activated! Rolling fresh custom quests now...');
     } else {
-      sessionStorage.removeItem('craftquest_gemini_key');
-      showToast('Switched back to built-in Live Version Engine.');
+      showToast('Switched back to Built-In Template Mode.');
     }
+
     updateAiIndicator();
-    aiDialog.close('saved');
+    el('ai-settings-dialog').close('saved');
+
+    if (key) {
+      el('mission-pack').scrollIntoView({ behavior: 'smooth' });
+      generateQuests({ surprise: false });
+    }
   });
 
   el('clear-gemini-key-btn').addEventListener('click', () => {
     state.userGeminiKey = '';
     el('gemini-key-input').value = '';
+    localStorage.removeItem('craftquest_gemini_key');
     sessionStorage.removeItem('craftquest_gemini_key');
+    el('ai-test-result').hidden = true;
     updateAiIndicator();
-    showToast('Cleared personal Gemini API key.');
+    showToast('Cleared Gemini API key.');
   });
 
-  // Quest Log filters & sign-in CTA
   el('log-signin-btn').addEventListener('click', handleSignInFlow);
   document.querySelectorAll('.mc-filter-chip').forEach((chip) => {
     chip.addEventListener('click', () => {
@@ -987,7 +1137,6 @@ async function init() {
     });
   });
 
-  // Firebase Auth listener -> attach Firestore onSnapshot ONLY when signed in
   subscribeAuth((user) => {
     state.unsubscribeQuests?.();
     state.unsubscribeQuests = null;
@@ -1014,7 +1163,6 @@ async function init() {
     );
   });
 
-  // Bootstrap live health, eras, Mojang versions, and initial 6-year Veteran Legacy mission pack
   const [healthRes, erasRes] = await Promise.all([
     fetch('/api/health').then((r) => r.json()).catch(() => ({ hasServerAiKey: false })),
     fetch('/api/eras').then((r) => r.json()).catch(() => ({ eras: [] }))

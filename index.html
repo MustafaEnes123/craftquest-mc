@@ -325,17 +325,31 @@
             </div>
           </div>
 
+          <!-- AI ENGINE STATUS CALLOUT -->
+          <div id="forge-ai-banner" class="mc-ai-callout">
+            <div class="mc-ai-callout__copy">
+              <span id="forge-ai-badge" class="mc-pixel-tag mc-pixel-tag--gold">BUILT-IN MODE</span>
+              <p id="forge-ai-text" class="mc-ai-callout__text">
+                Using built-in quest templates. Connect your Gemini API key to unlock unlimited creative AI ideas + live AI-generated Minecraft voxel artwork for every quest!
+              </p>
+            </div>
+            <button type="button" id="forge-connect-ai-btn" class="mc-btn-outline-green">
+              <span id="forge-connect-ai-label">CONNECT GEMINI AI</span>
+              <span class="mc-pixel-chevron" aria-hidden="true"></span>
+            </button>
+          </div>
+
           <!-- OPTIONAL WORLD CONTEXT + ACTION BAR -->
           <div class="mc-forge-footer">
             <div class="mc-forge-note-col">
-              <label for="custom-world-note" class="mc-field-label">ALREADY BUILT ON YOUR SERVER? (OPTIONAL)</label>
+              <label for="custom-world-note" class="mc-field-label">DESCRIBE YOUR WORLD OR ASK THE AI FOR ANYTHING (OPTIONAL)</label>
               <input
                 type="text"
                 id="custom-world-note"
                 name="customNote"
                 class="mc-input"
-                maxlength="220"
-                placeholder="e.g. We already have a giant trading hall, nether hub, and guardian farm..."
+                maxlength="300"
+                placeholder="e.g. '6-year ocean base, already have iron farm & nether hub — want something mysterious with ice caves or a fun prank'"
               >
             </div>
             <div class="mc-forge-submit-col">
@@ -564,17 +578,17 @@
       </div>
       <div class="mc-dialog__body">
         <p class="mc-dialog__lead">
-          CraftQuest always syncs live release manifests and patch notes from Mojang &amp; the Minecraft Wiki. Connect a <strong>Gemini API key</strong> to activate live AI + Google Search web-grounded custom blueprint generation for every single roll.
+          Connect a <strong>Gemini API key</strong> from <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">Google AI Studio</a> to switch from built-in templates to live <strong>Gemini 3.8 Flash AI</strong> (truly original, custom ideas every roll) plus background <strong>Nano Banana AI voxel artwork</strong> generated specifically for each quest.
         </p>
 
         <div id="ai-status-box" class="mc-bevel-inset">
-          <p id="ai-status-text">Checking active engine mode...</p>
+          <p id="ai-status-text" style="margin:0;">Checking active engine mode...</p>
         </div>
 
         <form id="ai-key-form" class="mc-settings-form">
-          <label for="gemini-key-input" class="mc-field-label">OPTIONAL PERSONAL GEMINI API KEY</label>
+          <label for="gemini-key-input" class="mc-field-label">YOUR GEMINI API KEY</label>
           <p id="gemini-key-hint" class="mc-field-hint">
-            Kept only in your browser session storage and sent directly to the quest generator header — never saved to any database. Leave blank to use the built-in Live Version Quest Engine.
+            Stored only in your own browser and forwarded directly to Gemini on your requests — never saved to any database.
           </p>
           <input
             type="password"
@@ -584,8 +598,22 @@
             aria-describedby="gemini-key-hint"
             placeholder="AIza..."
           >
+
+          <label class="mc-checkbox-row">
+            <input type="checkbox" id="remember-key-checkbox" checked>
+            <span>Remember my API key on this browser</span>
+          </label>
+
+          <label class="mc-checkbox-row">
+            <input type="checkbox" id="auto-art-checkbox" checked>
+            <span>Auto-generate custom AI Minecraft voxel artwork in the background for each quest</span>
+          </label>
+
+          <div id="ai-test-result" class="mc-bevel-inset" hidden></div>
+
           <div class="mc-settings-actions">
-            <button type="submit" class="mc-btn-hero mc-btn-hero--green">SAVE AI KEY &amp; ENABLE</button>
+            <button type="submit" class="mc-btn-hero mc-btn-hero--green">SAVE &amp; ACTIVATE AI</button>
+            <button type="button" id="test-gemini-key-btn" class="mc-btn-transparent">TEST KEY</button>
             <button type="button" id="clear-gemini-key-btn" class="mc-btn-transparent">CLEAR KEY</button>
           </div>
         </form>

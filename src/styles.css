@@ -2000,6 +2000,93 @@
     text-decoration: none;
   }
 
+  .mc-ai-callout {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+    background-color: #1f1c16;
+    border: 2px solid var(--mc-gold-4);
+    border-inline-start: 6px solid var(--mc-gold-3);
+    padding: 0.9rem 1.15rem;
+  }
+
+  .mc-ai-callout--active {
+    background-color: #192418;
+    border-color: var(--mc-green-5);
+    border-inline-start-color: var(--mc-green-3);
+  }
+
+  .mc-ai-callout__copy {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    flex-wrap: wrap;
+    flex: 1 1 320px;
+  }
+
+  .mc-ai-callout__text {
+    margin: 0;
+    font-size: 0.88rem;
+    color: var(--mc-grey-1);
+    flex: 1 1 260px;
+  }
+
+  .mc-art-rendering-badge {
+    position: absolute;
+    inset-block-start: 0.85rem;
+    inset-inline-start: 0.85rem;
+    z-index: 4;
+    background-color: rgba(23, 22, 21, 0.92);
+    border: 2px solid var(--mc-gold-3);
+    color: var(--mc-gold-2);
+    font-family: var(--font-display);
+    font-size: 0.72rem;
+    padding: 0.4rem 0.75rem;
+    box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.5);
+  }
+
+  .mc-art-action-btn {
+    position: absolute;
+    inset-block-start: 0.85rem;
+    inset-inline-end: 0.85rem;
+    z-index: 4;
+    background-color: rgba(23, 22, 21, 0.88);
+    border: 2px solid var(--mc-green-3);
+    color: var(--mc-green-1);
+    font-family: var(--font-display);
+    font-size: 0.7rem;
+    padding: 0.35rem 0.65rem;
+    cursor: pointer;
+  }
+
+  .mc-art-action-btn:hover:not(:disabled) {
+    background-color: var(--mc-green-5);
+    color: var(--mc-white);
+  }
+
+  .mc-art-action-btn:disabled {
+    opacity: 0.6;
+    cursor: wait;
+  }
+
+  .mc-checkbox-row {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    font-size: 0.88rem;
+    color: var(--mc-grey-1);
+    cursor: pointer;
+  }
+
+  .mc-checkbox-row input[type='checkbox'] {
+    inline-size: 18px;
+    block-size: 18px;
+    accent-color: var(--mc-green-4);
+    flex-shrink: 0;
+  }
+
   /* === TOAST === */
   .mc-toast-region {
     position: fixed;
