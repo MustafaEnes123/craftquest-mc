@@ -1,0 +1,26 @@
+{
+  "name": "craftquest-mc",
+  "version": "1.0.0",
+  "private": false,
+  "type": "module",
+  "description": "Minecraft-styled server quest & project generator adapted to your world age (1-10+ years), players, mood, and live latest Minecraft versions.",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "start": "node server.js",
+    "lint:rules": "eslint firestore.rules"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "dependencies": {
+    "express": "^5.1.0",
+    "firebase-admin": "^13.4.0"
+  },
+  "devDependencies": {
+    "@firebase/eslint-plugin-security-rules": "0.0.2",
+    "eslint": "^9.0.0",
+    "firebase": "^11.10.0",
+    "vite": "^6.3.5"
+  }
+}

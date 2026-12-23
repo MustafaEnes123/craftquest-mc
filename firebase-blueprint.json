@@ -1,0 +1,188 @@
+{
+  "entities": {
+    "Quest": {
+      "title": "Server Quest",
+      "description": "A tailored Minecraft server project saved or completed by a player.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the player who saved the quest.",
+          "maxLength": 128
+        },
+        "title": {
+          "type": "string",
+          "description": "Project title.",
+          "maxLength": 140
+        },
+        "tagline": {
+          "type": "string",
+          "description": "Short hook summarizing the project.",
+          "maxLength": 300
+        },
+        "worldAge": {
+          "type": "integer",
+          "description": "World age in years from 1 to 10 (10 represents 10+ years)."
+        },
+        "eraLabel": {
+          "type": "string",
+          "description": "Human-readable world age tier label.",
+          "maxLength": 60
+        },
+        "players": {
+          "type": "string",
+          "description": "Player group size: solo, duo, squad, or server.",
+          "pattern": "^(solo|duo|squad|server)$"
+        },
+        "mood": {
+          "type": "string",
+          "description": "Selected player mood.",
+          "maxLength": 40
+        },
+        "category": {
+          "type": "string",
+          "description": "Selected project focus category.",
+          "maxLength": 40
+        },
+        "edition": {
+          "type": "string",
+          "description": "Minecraft edition: java or bedrock.",
+          "pattern": "^(java|bedrock)$"
+        },
+        "version": {
+          "type": "string",
+          "description": "Target Minecraft version string (e.g., 26.4, 26.70, 1.21.11).",
+          "maxLength": 32
+        },
+        "status": {
+          "type": "string",
+          "description": "Quest progress state: saved, in_progress, or completed.",
+          "pattern": "^(saved|in_progress|completed)$"
+        },
+        "whyItFits": {
+          "type": "string",
+          "description": "Explanation of why this fits the chosen world age and version.",
+          "maxLength": 600
+        },
+        "twist": {
+          "type": "string",
+          "description": "Optional veteran twist or modifier.",
+          "maxLength": 400
+        },
+        "estimatedTime": {
+          "type": "string",
+          "description": "Estimated session duration.",
+          "maxLength": 60
+        },
+        "difficulty": {
+          "type": "string",
+          "description": "Difficulty label.",
+          "maxLength": 40
+        },
+        "imageKey": {
+          "type": "string",
+          "description": "Visual artwork key for the quest card.",
+          "maxLength": 40
+        },
+        "sourceMode": {
+          "type": "string",
+          "description": "Generation engine used: ai_web or live_web_engine.",
+          "pattern": "^(ai_web|live_web_engine)$"
+        },
+        "steps": {
+          "type": "array",
+          "description": "Ordered actionable quest blueprint steps."
+        },
+        "completedSteps": {
+          "type": "array",
+          "description": "Indices of steps checked off by the player."
+        },
+        "versionFeatures": {
+          "type": "array",
+          "description": "Version-specific Minecraft blocks, mobs, or mechanics highlighted."
+        },
+        "materials": {
+          "type": "array",
+          "description": "Key blocks and supplies needed."
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "ISO 8601 creation timestamp.",
+          "maxLength": 40
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "ISO 8601 last update timestamp.",
+          "maxLength": 40
+        }
+      },
+      "required": [
+        "ownerId",
+        "title",
+        "tagline",
+        "worldAge",
+        "eraLabel",
+        "players",
+        "mood",
+        "category",
+        "edition",
+        "version",
+        "status",
+        "whyItFits",
+        "twist",
+        "estimatedTime",
+        "difficulty",
+        "imageKey",
+        "sourceMode",
+        "steps",
+        "completedSteps",
+        "versionFeatures",
+        "materials",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "VersionCache": {
+      "title": "Minecraft Version Cache",
+      "description": "Server-managed cache of live Mojang release manifests and patch notes by edition.",
+      "type": "object",
+      "properties": {
+        "edition": {
+          "type": "string",
+          "pattern": "^(java|bedrock)$"
+        },
+        "latestRelease": {
+          "type": "string",
+          "maxLength": 32
+        },
+        "latestSnapshot": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "versions": {
+          "type": "array",
+          "description": "Cached list of Minecraft versions and featured game drops."
+        },
+        "source": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "fetchedAt": {
+          "type": "string",
+          "maxLength": 40
+        }
+      },
+      "required": ["edition", "latestRelease", "versions", "source", "fetchedAt"]
+    }
+  },
+  "firestore": {
+    "/quests/{questId}": {
+      "schema": "Quest",
+      "description": "Player-owned saved and completed Minecraft server quests."
+    },
+    "/versionCache/{editionId}": {
+      "schema": "VersionCache",
+      "description": "Server-only cache of live Mojang version manifests and patch notes."
+    }
+  }
+}
