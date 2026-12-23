@@ -241,11 +241,15 @@ async function loadVersions(edition, forceRefresh = false) {
     return state.versionsByEdition[safeEdition];
   }
 
+  const select = el('mc-version-select');
+  select.innerHTML = `<option value="">Loading ${safeEdition === 'bedrock' ? 'Bedrock' : 'Java'} releases...</option>`;
+
   try {
     const res = await fetch(`/api/minecraft/versions?edition=${safeEdition}&refresh=${forceRefresh ? '1' : '0'}`);
     if (!res.ok) throw new Error('Version fetch failed');
     const data = await res.json();
     state.versionsByEdition[safeEdition] = data;
+    if (state.edition !== safeEdition) return data;
     renderVersionSelect(data);
     loadVersionSpotlight(safeEdition, state.version);
     if (forceRefresh) {
@@ -579,7 +583,9 @@ async function generateQuests({ surprise = false } = {}) {
 
     const ageStr = state.worldAge >= 10 ? '10+ year' : `${state.worldAge}-year`;
     const editionStr = state.edition === 'bedrock' ? 'Bedrock' : 'Java';
-    el('mission-pack-summary').textContent = `${surprise ? 'SURPRISE ROLL · ' : ''}Tailored for a ${ageStr} ${data.era?.label || 'Veteran'} world · ${PLAYER_LABELS[state.players]} · ${editionStr} ${data.versionMeta?.id || state.version} (${data.versionMeta?.dropName || ''})`;
+    const eraName = data.era?.label || 'Veteran';
+    const eraPhrase = /world$/i.test(eraName) ? eraName : `${eraName} world`;
+    el('mission-pack-summary').textContent = `${surprise ? 'SURPRISE ROLL · ' : ''}Tailored for a ${ageStr} ${eraPhrase} · ${PLAYER_LABELS[state.players]} · ${editionStr} ${data.versionMeta?.id || state.version} (${data.versionMeta?.dropName || ''})`;
 
     const badge = el('engine-mode-badge');
     badge.textContent = data.engineUsed === 'ai_web' ? 'LIVE AI + WEB GROUNDING' : 'LIVE VERSION ENGINE';
@@ -890,6 +896,7 @@ async function init() {
       state[group] = value;
       syncChoiceGroupUI(group, value);
       if (group === 'edition') {
+        state.version = '';
         loadVersions(value, false);
       }
     });
