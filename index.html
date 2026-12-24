@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>CraftQuest — What Should You Do Today in Minecraft?</title>
-  <meta name="description" content="Decide what to build, automate, explore, or revive on your Minecraft server today. Tailored to your world's age (1 to 10+ years), players online, mood, and live latest Minecraft versions.">
+  <meta name="description" content="Decide what to build, automate, explore, or revive on your Minecraft server today. Adapted to your world's age (1 to 10+ years), players, mood, and latest Minecraft versions.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;600;700;800&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet">
@@ -13,83 +13,40 @@
 <body>
   <a href="#main-content" class="skip-link visually-hidden">Skip to main content</a>
 
-  <!-- Global Sticky Header (matches minecraft.net MC_globalHeaderA) -->
+  <!-- Minimal Header: App Name + Sign In only -->
   <header class="mc-header">
     <div class="mc-header__inner">
       <a href="#top" class="mc-brand" aria-label="CraftQuest Home">
-        <span class="mc-brand__icon" aria-hidden="true">
-          <svg viewBox="0 0 16 16" width="28" height="28" shape-rendering="crispEdges">
-            <rect width="16" height="16" fill="#52a535"/>
-            <rect x="0" y="0" width="16" height="2" fill="#6cc349"/>
-            <rect x="0" y="14" width="16" height="2" fill="#2a641c"/>
-            <rect x="3" y="4" width="3" height="3" fill="#171615"/>
-            <rect x="10" y="4" width="3" height="3" fill="#171615"/>
-            <rect x="6" y="7" width="4" height="3" fill="#171615"/>
-            <rect x="4" y="9" width="2" height="4" fill="#171615"/>
-            <rect x="10" y="9" width="2" height="4" fill="#171615"/>
-            <rect x="6" y="10" width="4" height="2" fill="#171615"/>
-          </svg>
-        </span>
         <span class="mc-brand__wordmark">CRAFTQUEST</span>
       </a>
 
-      <nav class="mc-nav" aria-label="Primary">
-        <ul class="mc-nav__list">
-          <li><a class="mc-nav__link" href="#quest-forge">QUEST FORGE</a></li>
-          <li><a class="mc-nav__link" href="#mission-pack">TODAY'S QUESTS</a></li>
-          <li><a class="mc-nav__link" href="#version-intel">VERSION INTEL</a></li>
-          <li><a class="mc-nav__link" href="#world-eras">WORLD ERAS</a></li>
-          <li>
-            <a class="mc-nav__link" href="#quest-log">
-              QUEST LOG <span id="nav-log-count" class="mc-nav__count" hidden>0</span>
-            </a>
-          </li>
-        </ul>
-      </nav>
-
-      <div class="mc-header__actions">
-        <button type="button" id="open-ai-settings-btn" class="mc-btn-outline-green">
-          <span id="ai-mode-indicator" class="mc-status-square" aria-hidden="true"></span>
-          <span>AI ENGINE</span>
-          <span class="mc-pixel-chevron" aria-hidden="true"></span>
+      <div id="auth-header-slot" class="mc-auth-slot">
+        <button type="button" id="header-signin-btn" class="mc-btn-header-account">
+          <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
+            <rect x="5" y="1" width="6" height="6"/>
+            <rect x="2" y="9" width="12" height="6"/>
+          </svg>
+          <span>SIGN IN</span>
         </button>
-
-        <div id="auth-header-slot" class="mc-auth-slot">
-          <button type="button" id="header-signin-btn" class="mc-btn-header-account">
-            <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
-              <rect x="5" y="1" width="6" height="6"/>
-              <rect x="2" y="9" width="12" height="6"/>
-            </svg>
-            <span>SIGN IN</span>
-          </button>
-        </div>
       </div>
     </div>
   </header>
 
   <main id="main-content">
-    <!-- Hero Banner (matches minecraft.net full-bleed hero + stepped pixel-notched overlay box) -->
+    <!-- Hero Banner (No live-sync strip; syncs silently in background) -->
     <section id="top" class="mc-hero">
       <div class="mc-hero__backdrop">
         <img id="hero-art-img" src="/images/hero-world.jpg" alt="Sunlit voxel landscape of a sprawling multi-year Minecraft survival world with copper watchtowers and stone viaducts" class="mc-hero__img">
         <div class="mc-hero__scrim" aria-hidden="true"></div>
       </div>
 
-      <div class="mc-hero__live-strip">
-        <div class="mc-container mc-hero__live-inner">
-          <span class="mc-pixel-tag mc-pixel-tag--green">LIVE WEB SYNC</span>
-          <span id="hero-live-version-text" class="mc-hero__live-copy">Checking latest Minecraft release from Mojang...</span>
-        </div>
-      </div>
-
       <div class="mc-hero__content mc-container">
         <div class="mc-hero-card">
           <div class="mc-hero-card__notch" aria-hidden="true"></div>
           <div class="mc-hero-card__body">
-            <p class="mc-hero-card__eyebrow" id="hero-era-eyebrow">BUILT FOR VETERAN WORLDS &amp; EVERY VERSION</p>
             <h1 class="mc-hero-card__title">WHAT SHOULD YOU DO TODAY?</h1>
             <p class="mc-hero-card__desc">
-              Running a 5-year-old survival world and staring at your chests wondering what's next? Dial in your world's age, players online, mood, and live Minecraft version — then roll genuinely unexpected blueprints.
+              Dial in your world's age, players, mood, and Minecraft version for fresh, non-obvious server quests.
             </p>
             <div class="mc-hero-card__cta-row">
               <a href="#quest-forge" id="hero-forge-link" class="mc-btn-hero mc-btn-hero--green">
@@ -104,12 +61,11 @@
           </div>
         </div>
 
-        <!-- Minecraft.net style 51x51 Carousel Artwork Switcher -->
         <div class="mc-hero-thumbs" role="group" aria-label="Switch hero scene">
           <button type="button" class="mc-hero-thumb is-active" data-hero-src="/images/hero-world.jpg" data-hero-alt="Sunlit voxel landscape of a sprawling multi-year Minecraft survival world" aria-label="Overworld Legacy scene" aria-pressed="true">
             <img src="/images/hero-world.jpg" alt="">
           </button>
-          <button type="button" class="mc-hero-thumb" data-hero-src="/images/deep-freeze.jpg" data-hero-alt="Underground Deep Freeze glacial ice cave with packed ice brick ruins" aria-label="Deep Freeze 26.4 scene" aria-pressed="false">
+          <button type="button" class="mc-hero-thumb" data-hero-src="/images/deep-freeze.jpg" data-hero-alt="Underground Deep Freeze glacial ice cave with packed ice brick ruins" aria-label="Deep Freeze scene" aria-pressed="false">
             <img src="/images/deep-freeze.jpg" alt="">
           </button>
           <button type="button" class="mc-hero-thumb" data-hero-src="/images/redstone-vault.jpg" data-hero-alt="Deepslate redstone engineering workshop with copper bulbs and crafters" aria-label="Redstone Vault scene" aria-pressed="false">
@@ -122,24 +78,18 @@
       </div>
     </section>
 
-    <!-- Section 1: THE QUEST FORGE (Beveled Dark Stone Panel) -->
+    <!-- Section 1: THE QUEST FORGE -->
     <section id="quest-forge" class="mc-band mc-band--off-black">
       <div class="mc-container mc-container--forge">
         <div class="mc-section-header">
-          <h2 class="mc-heading-2">CONFIGURE YOUR SERVER SESSION</h2>
-          <p class="mc-section-subtitle">
-            As your world age climbs, starter chores disappear and deep-cut veteran projects take over — synced directly to the blocks and mechanics of your selected Minecraft version.
-          </p>
+          <h2 class="mc-heading-2">CONFIGURE YOUR SESSION</h2>
         </div>
 
         <form id="quest-forge-form" class="mc-bevel-panel mc-forge-panel">
           <!-- WORLD AGE BAR (1 to 10+ Years) -->
           <div class="mc-forge-block mc-forge-block--age">
             <div class="mc-age-header">
-              <div>
-                <label for="world-age-slider" class="mc-field-label">HOW OLD IS YOUR MINECRAFT WORLD?</label>
-                <p id="world-age-desc" class="mc-field-hint">Slide from Year 1 to 10+ Years — suggestions evolve dramatically for veteran realms.</p>
-              </div>
+              <label for="world-age-slider" class="mc-field-label">WORLD AGE</label>
               <div class="mc-age-readout" aria-live="polite">
                 <span id="world-age-number" class="mc-age-readout__years">6 YEARS</span>
                 <span id="world-age-era-badge" class="mc-age-readout__era">VETERAN LEGACY</span>
@@ -155,7 +105,6 @@
                 max="10"
                 step="1"
                 value="6"
-                aria-describedby="world-age-desc world-age-effect-text"
                 aria-valuetext="6 years old — Veteran Legacy"
               >
               <div class="mc-age-ticks" role="group" aria-label="Quick select world age in years">
@@ -171,67 +120,46 @@
                 <button type="button" class="mc-age-tick" data-age="10">10+Y</button>
               </div>
             </div>
-
-            <div class="mc-age-callout">
-              <span class="mc-age-callout__label">ACTIVE FILTER:</span>
-              <p id="world-age-effect-text" class="mc-age-callout__text">
-                Starter clichés disabled (no starter huts, generic iron farms, or basic trading boxes). Prioritizing world archaeology, old-base revivals, hidden contraptions, and weaving modern drops into legacy territory.
-              </p>
-            </div>
           </div>
 
-          <!-- EDITION & LIVE VERSION SELECTOR -->
+          <!-- EDITION & VERSION SELECTOR -->
           <div class="mc-forge-grid-2">
             <div class="mc-forge-block">
-              <span class="mc-field-label" id="edition-group-label">MINECRAFT EDITION</span>
+              <span class="mc-field-label" id="edition-group-label">EDITION</span>
               <div class="mc-segmented" role="group" aria-labelledby="edition-group-label">
                 <button type="button" class="mc-choice-tile is-selected" data-group="edition" data-value="java" aria-pressed="true">
                   <span class="mc-choice-tile__title">JAVA EDITION</span>
-                  <span class="mc-choice-tile__sub">PC · Latest 26.x &amp; 1.x</span>
                 </button>
                 <button type="button" class="mc-choice-tile" data-group="edition" data-value="bedrock" aria-pressed="false">
                   <span class="mc-choice-tile__title">BEDROCK EDITION</span>
-                  <span class="mc-choice-tile__sub">Cross-Play · Realms</span>
                 </button>
               </div>
             </div>
 
             <div class="mc-forge-block">
-              <div class="mc-label-row">
-                <label for="mc-version-select" class="mc-field-label">MINECRAFT VERSION</label>
-                <button type="button" id="refresh-versions-btn" class="mc-link-btn">
-                  SYNC LATEST WEB RELEASES
-                </button>
-              </div>
-              <div class="mc-select-row">
-                <select id="mc-version-select" name="version" class="mc-select">
-                  <option value="26.4">26.4 — Deep Freeze (Latest)</option>
-                </select>
-              </div>
-              <p id="version-sync-meta" class="mc-field-meta">Synced live from Mojang release manifest</p>
+              <label for="mc-version-select" class="mc-field-label">MINECRAFT VERSION</label>
+              <select id="mc-version-select" name="version" class="mc-select">
+                <option value="26.4">26.4 — Deep Freeze</option>
+              </select>
             </div>
           </div>
 
-          <!-- PLAYERS ONLINE & SESSION SCALE -->
+          <!-- PLAYERS ONLINE & SESSION LENGTH -->
           <div class="mc-forge-grid-2">
             <div class="mc-forge-block">
-              <span class="mc-field-label" id="players-group-label">HOW MANY PLAYERS ONLINE?</span>
+              <span class="mc-field-label" id="players-group-label">PLAYERS ONLINE</span>
               <div class="mc-choice-grid mc-choice-grid--4" role="group" aria-labelledby="players-group-label">
                 <button type="button" class="mc-choice-tile is-selected" data-group="players" data-value="solo" aria-pressed="true">
-                  <span class="mc-choice-tile__title">SOLO</span>
-                  <span class="mc-choice-tile__sub">1 Player</span>
+                  <span class="mc-choice-tile__title">SOLO (1)</span>
                 </button>
                 <button type="button" class="mc-choice-tile" data-group="players" data-value="duo" aria-pressed="false">
-                  <span class="mc-choice-tile__title">DUO</span>
-                  <span class="mc-choice-tile__sub">2 Players</span>
+                  <span class="mc-choice-tile__title">DUO (2)</span>
                 </button>
                 <button type="button" class="mc-choice-tile" data-group="players" data-value="squad" aria-pressed="false">
-                  <span class="mc-choice-tile__title">SQUAD</span>
-                  <span class="mc-choice-tile__sub">3–5 Players</span>
+                  <span class="mc-choice-tile__title">SQUAD (3–5)</span>
                 </button>
                 <button type="button" class="mc-choice-tile" data-group="players" data-value="server" aria-pressed="false">
-                  <span class="mc-choice-tile__title">SERVER</span>
-                  <span class="mc-choice-tile__sub">6+ Crew</span>
+                  <span class="mc-choice-tile__title">SERVER (6+)</span>
                 </button>
               </div>
             </div>
@@ -241,15 +169,12 @@
               <div class="mc-choice-grid mc-choice-grid--3" role="group" aria-labelledby="scale-group-label">
                 <button type="button" class="mc-choice-tile" data-group="scale" data-value="quick" aria-pressed="false">
                   <span class="mc-choice-tile__title">QUICK</span>
-                  <span class="mc-choice-tile__sub">30–60 Min</span>
                 </button>
                 <button type="button" class="mc-choice-tile is-selected" data-group="scale" data-value="evening" aria-pressed="true">
                   <span class="mc-choice-tile__title">EVENING</span>
-                  <span class="mc-choice-tile__sub">2–3 Hours</span>
                 </button>
                 <button type="button" class="mc-choice-tile" data-group="scale" data-value="mega" aria-pressed="false">
                   <span class="mc-choice-tile__title">MEGA</span>
-                  <span class="mc-choice-tile__sub">Multi-Day</span>
                 </button>
               </div>
             </div>
@@ -257,104 +182,83 @@
 
           <!-- MOOD SELECTOR -->
           <div class="mc-forge-block">
-            <span class="mc-field-label" id="mood-group-label">WHAT ARE YOU FEELING RIGHT NOW?</span>
+            <span class="mc-field-label" id="mood-group-label">MOOD</span>
             <div class="mc-choice-grid mc-choice-grid--6" role="group" aria-labelledby="mood-group-label">
               <button type="button" class="mc-choice-tile" data-group="mood" data-value="chill" aria-pressed="false">
-                <span class="mc-choice-tile__title">CHILL &amp; COZY</span>
-                <span class="mc-choice-tile__sub">Low-stress vibes</span>
+                <span class="mc-choice-tile__title">CHILL</span>
               </button>
               <button type="button" class="mc-choice-tile is-selected" data-group="mood" data-value="creative" aria-pressed="true">
                 <span class="mc-choice-tile__title">CREATIVE</span>
-                <span class="mc-choice-tile__sub">Artistic &amp; bold</span>
               </button>
               <button type="button" class="mc-choice-tile" data-group="mood" data-value="technical" aria-pressed="false">
                 <span class="mc-choice-tile__title">TECHNICAL</span>
-                <span class="mc-choice-tile__sub">Redstone &amp; logic</span>
               </button>
               <button type="button" class="mc-choice-tile" data-group="mood" data-value="adventurous" aria-pressed="false">
-                <span class="mc-choice-tile__title">ADVENTUROUS</span>
-                <span class="mc-choice-tile__sub">Danger &amp; travel</span>
+                <span class="mc-choice-tile__title">ADVENTURE</span>
               </button>
               <button type="button" class="mc-choice-tile" data-group="mood" data-value="chaotic" aria-pressed="false">
                 <span class="mc-choice-tile__title">CHAOTIC</span>
-                <span class="mc-choice-tile__sub">Pranks &amp; games</span>
               </button>
               <button type="button" class="mc-choice-tile" data-group="mood" data-value="nostalgic" aria-pressed="false">
                 <span class="mc-choice-tile__title">NOSTALGIC</span>
-                <span class="mc-choice-tile__sub">World history</span>
               </button>
             </div>
           </div>
 
-          <!-- ACTIVITY / PROJECT FOCUS -->
+          <!-- PROJECT FOCUS -->
           <div class="mc-forge-block">
-            <span class="mc-field-label" id="category-group-label">WHAT ARE YOU LOOKING FOR?</span>
+            <span class="mc-field-label" id="category-group-label">LOOKING FOR</span>
             <div class="mc-choice-grid mc-choice-grid--4" role="group" aria-labelledby="category-group-label">
               <button type="button" class="mc-choice-tile is-selected" data-group="category" data-value="any" aria-pressed="true">
-                <span class="mc-choice-tile__title">ANY / MIX ALL</span>
-                <span class="mc-choice-tile__sub">Best overall fit</span>
+                <span class="mc-choice-tile__title">MIX ALL</span>
               </button>
               <button type="button" class="mc-choice-tile" data-group="category" data-value="building" aria-pressed="false">
                 <span class="mc-choice-tile__title">BUILDING</span>
-                <span class="mc-choice-tile__sub">Architecture &amp; terra</span>
               </button>
               <button type="button" class="mc-choice-tile" data-group="category" data-value="redstone" aria-pressed="false">
                 <span class="mc-choice-tile__title">REDSTONE</span>
-                <span class="mc-choice-tile__sub">Crafters &amp; contraptions</span>
               </button>
               <button type="button" class="mc-choice-tile" data-group="category" data-value="exploration" aria-pressed="false">
                 <span class="mc-choice-tile__title">EXPLORATION</span>
-                <span class="mc-choice-tile__sub">New biomes &amp; combat</span>
               </button>
               <button type="button" class="mc-choice-tile" data-group="category" data-value="lore" aria-pressed="false">
                 <span class="mc-choice-tile__title">LORE &amp; MUSEUM</span>
-                <span class="mc-choice-tile__sub">Story &amp; archives</span>
               </button>
               <button type="button" class="mc-choice-tile" data-group="category" data-value="minigames" aria-pressed="false">
                 <span class="mc-choice-tile__title">MINI-GAMES</span>
-                <span class="mc-choice-tile__sub">Events &amp; arenas</span>
               </button>
               <button type="button" class="mc-choice-tile" data-group="category" data-value="revival" aria-pressed="false">
                 <span class="mc-choice-tile__title">OLD-BASE REVIVAL</span>
-                <span class="mc-choice-tile__sub">Upgrade old builds</span>
               </button>
               <button type="button" class="mc-choice-tile" data-group="category" data-value="challenge" aria-pressed="false">
-                <span class="mc-choice-tile__title">WILD CHALLENGE</span>
-                <span class="mc-choice-tile__sub">Rules &amp; twists</span>
+                <span class="mc-choice-tile__title">CHALLENGE</span>
               </button>
             </div>
           </div>
 
-          <!-- AI ENGINE STATUS CALLOUT -->
-          <div id="forge-ai-banner" class="mc-ai-callout">
-            <div class="mc-ai-callout__copy">
-              <span id="forge-ai-badge" class="mc-pixel-tag mc-pixel-tag--gold">BUILT-IN MODE</span>
-              <p id="forge-ai-text" class="mc-ai-callout__text">
-                Using built-in quest templates. Connect your Gemini API key to unlock unlimited creative AI ideas + live AI-generated Minecraft voxel artwork for every quest!
-              </p>
-            </div>
-            <button type="button" id="forge-connect-ai-btn" class="mc-btn-outline-green">
-              <span id="forge-connect-ai-label">CONNECT GEMINI AI</span>
-              <span class="mc-pixel-chevron" aria-hidden="true"></span>
-            </button>
-          </div>
-
-          <!-- OPTIONAL WORLD CONTEXT + ACTION BAR -->
+          <!-- WORLD PROMPT + ACTION BAR -->
           <div class="mc-forge-footer">
             <div class="mc-forge-note-col">
-              <label for="custom-world-note" class="mc-field-label">DESCRIBE YOUR WORLD OR ASK THE AI FOR ANYTHING (OPTIONAL)</label>
+              <div class="mc-label-row">
+                <label for="custom-world-note" class="mc-field-label">CUSTOM IDEA OR WORLD NOTE</label>
+                <div id="forge-ai-micro" class="mc-ai-micro">
+                  <span id="forge-ai-dot" class="mc-status-square" aria-hidden="true"></span>
+                  <span id="forge-ai-text">Templates</span>
+                  <button type="button" id="forge-connect-ai-btn" class="mc-ai-micro__btn">Add Gemini Key</button>
+                </div>
+              </div>
               <input
                 type="text"
                 id="custom-world-note"
                 name="customNote"
                 class="mc-input"
                 maxlength="300"
-                placeholder="e.g. '6-year ocean base, already have iron farm & nether hub — want something mysterious with ice caves or a fun prank'"
+                placeholder="e.g. '6-year ocean base, want something mysterious with ice caves'"
               >
             </div>
             <div class="mc-forge-submit-col">
               <button type="submit" id="generate-quest-btn" class="mc-btn-hero mc-btn-hero--green mc-btn-hero--full">
-                <span>GENERATE TODAY'S QUESTS</span>
+                <span>GENERATE QUESTS</span>
                 <span class="mc-pixel-chevron mc-pixel-chevron--white" aria-hidden="true"></span>
               </button>
               <button type="button" id="forge-surprise-btn" class="mc-btn-hero mc-btn-hero--gold mc-btn-hero--full">
@@ -367,119 +271,61 @@
       </div>
     </section>
 
-    <!-- Section 2: TODAY'S MISSION PACK (Featured Spotlight + Alternate News Tiles) -->
+    <!-- Section 2: TODAY'S MISSION PACK -->
     <section id="mission-pack" class="mc-band mc-band--stone">
       <div class="mc-container">
         <div class="mc-pack-topbar">
           <div>
             <h2 class="mc-heading-2">TODAY'S MISSION PACK</h2>
             <p id="mission-pack-summary" class="mc-section-subtitle">
-              Tailored for a 6-year Veteran Legacy world on Java 26.4 (Deep Freeze).
+              6-year Veteran Legacy · Java 26.4
             </p>
           </div>
           <div class="mc-pack-topbar__meta">
-            <span id="engine-mode-badge" class="mc-pixel-tag mc-pixel-tag--dark">LIVE VERSION ENGINE</span>
+            <span id="engine-mode-badge" class="mc-pixel-tag mc-pixel-tag--dark">TEMPLATE ENGINE</span>
             <button type="button" id="reroll-pack-btn" class="mc-btn-transparent">
-              <span>REROLL 3 NEW IDEAS</span>
+              <span>REROLL</span>
               <span class="mc-pixel-chevron mc-pixel-chevron--white" aria-hidden="true"></span>
             </button>
           </div>
         </div>
 
         <div id="loading-bar-wrap" class="mc-loading-wrap" hidden>
-          <p class="mc-loading-label">FORGING QUESTS WITH LIVE VERSION INTEL...</p>
+          <p class="mc-loading-label">FORGING QUESTS...</p>
           <progress class="mc-progress" aria-label="Generating Minecraft quests"></progress>
         </div>
 
         <div id="engine-notice-banner" class="mc-alert-banner" role="alert" hidden></div>
 
-        <!-- Primary Featured Quest Spotlight -->
-        <article id="featured-quest-card" class="mc-featured-quest">
-          <!-- Hydrated dynamically -->
-        </article>
+        <article id="featured-quest-card" class="mc-featured-quest"></article>
 
-        <!-- Two Alternate Mission Cards (minecraft.net News Tile Grid styling) -->
         <div class="mc-alternates-header">
-          <h3 class="mc-heading-3">MORE OPTIONS FOR TODAY</h3>
-          <p class="mc-muted">Select any alternate card to swap it into the full blueprint spotlight.</p>
+          <h3 class="mc-heading-3">MORE OPTIONS</h3>
         </div>
-        <div id="alternate-quests-grid" class="mc-news-grid">
-          <!-- Hydrated dynamically -->
-        </div>
+        <div id="alternate-quests-grid" class="mc-news-grid"></div>
       </div>
     </section>
 
-    <!-- Section 3: LIVE VERSION INTEL (Exact minecraft.net Icy Light Band with #339cd7 bottom border) -->
-    <section id="version-intel" class="mc-band mc-band--ice">
-      <div class="mc-container">
-        <div class="mc-ice-grid">
-          <div class="mc-ice-copy">
-            <span id="intel-version-badge" class="mc-pixel-tag mc-pixel-tag--blue">JAVA 26.4 · DEEP FREEZE</span>
-            <h2 id="intel-heading" class="mc-heading-2 mc-heading-2--dark">VERSION INTEL: DEEP FREEZE</h2>
-            <p id="intel-headline" class="mc-ice-lead">
-              Every quest you generate checks your chosen Minecraft version's real features — never suggesting blocks that don't exist yet, and spotlighting brand-new mechanics when you're on the latest drop.
-            </p>
-            <ul id="intel-features-list" class="mc-feature-list">
-              <!-- Hydrated dynamically -->
-            </ul>
-            <div class="mc-ice-actions">
-              <button type="button" id="roll-version-spotlight-btn" class="mc-btn-hero mc-btn-hero--green">
-                <span>ROLL QUEST FOR THIS VERSION</span>
-                <span class="mc-pixel-chevron mc-pixel-chevron--white" aria-hidden="true"></span>
-              </button>
-              <a id="intel-wiki-link" href="https://minecraft.wiki" target="_blank" rel="noopener noreferrer" class="mc-btn-dark-outline">
-                <span>OPEN MINECRAFT WIKI</span>
-                <span class="mc-pixel-chevron" aria-hidden="true"></span>
-              </a>
-            </div>
-          </div>
-
-          <div class="mc-ice-media">
-            <div class="mc-poster-frame">
-              <img id="intel-art-img" src="/images/deep-freeze.jpg" alt="Minecraft version spotlight scene" class="mc-poster-frame__img">
-              <div class="mc-poster-frame__caption">
-                <span id="intel-sync-pill" class="mc-poster-frame__badge">LIVE MOJANG FEED</span>
-                <p id="intel-wiki-extract" class="mc-poster-frame__text">Loading live wiki &amp; patch notes context...</p>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-      <div class="mc-ice-divider-band" aria-hidden="true"></div>
-    </section>
-
-    <!-- Section 4: WORLD AGE EVOLUTION (Exact minecraft.net Gameplay Trailers Vertical Tab Selector) -->
+    <!-- Section 3: WORLD AGE EVOLUTION -->
     <section id="world-eras" class="mc-band mc-band--black">
       <div class="mc-container">
         <div class="mc-section-header">
-          <h2 class="mc-heading-2">HOW QUESTS EVOLVE WITH WORLD AGE</h2>
-          <p class="mc-section-subtitle">
-            A 1-year realm and a 6-year server are completely different games. Explore how CraftQuest filters out clichés as your world matures.
-          </p>
+          <h2 class="mc-heading-2">WORLD ERAS</h2>
         </div>
 
         <div class="mc-trailer-tabs-layout">
-          <div id="era-tab-list" class="mc-vertical-tabs" role="tablist" aria-label="World age eras">
-            <!-- Hydrated dynamically -->
-          </div>
-          <div id="era-tab-panel" class="mc-era-showcase" role="tabpanel">
-            <!-- Hydrated dynamically -->
-          </div>
+          <div id="era-tab-list" class="mc-vertical-tabs" role="tablist" aria-label="World age eras"></div>
+          <div id="era-tab-panel" class="mc-era-showcase" role="tabpanel"></div>
         </div>
       </div>
     </section>
 
-    <!-- Section 5: PERSONAL SERVER QUEST LOG (Firestore Synced, Deferred Sign-In on Save) -->
+    <!-- Section 4: PERSONAL SERVER QUEST LOG -->
     <section id="quest-log" class="mc-band mc-band--off-black">
       <div class="mc-container">
         <div class="mc-bevel-panel mc-log-panel">
           <div class="mc-log-header">
-            <div>
-              <h2 class="mc-heading-2 mc-heading-2--compact">YOUR SERVER QUEST LOG</h2>
-              <p class="mc-section-subtitle">
-                Save favorite blueprints, check off build steps, and mark quests completed so CraftQuest never repeats them.
-              </p>
-            </div>
+            <h2 class="mc-heading-2 mc-heading-2--compact">YOUR QUEST LOG</h2>
             <div id="log-filter-bar" class="mc-log-filters" role="group" aria-label="Filter saved quests" hidden>
               <button type="button" class="mc-filter-chip is-active" data-log-filter="all" aria-pressed="true">ALL</button>
               <button type="button" class="mc-filter-chip" data-log-filter="saved" aria-pressed="false">SAVED</button>
@@ -492,10 +338,7 @@
 
           <div id="quest-log-signed-out" class="mc-log-empty">
             <div class="mc-log-empty__inner">
-              <h3 class="mc-heading-3">KEEP TRACK OF YOUR REALM'S HISTORY</h3>
-              <p>
-                Sign in with Google to save quests, track step-by-step checklists across devices, and automatically hide finished projects from future rolls.
-              </p>
+              <p style="margin:0;color:var(--mc-grey-2);">Sign in to save blueprints and track completed quests across sessions.</p>
               <button type="button" id="log-signin-btn" class="mc-btn-hero mc-btn-hero--green">
                 <span>SIGN IN WITH GOOGLE</span>
                 <span class="mc-pixel-chevron mc-pixel-chevron--white" aria-hidden="true"></span>
@@ -503,46 +346,11 @@
             </div>
           </div>
 
-          <div id="quest-log-list" class="mc-log-grid" hidden>
-            <!-- Hydrated dynamically via Firestore realtime listener -->
-          </div>
+          <div id="quest-log-list" class="mc-log-grid" hidden></div>
         </div>
       </div>
     </section>
   </main>
-
-  <!-- Minecraft.net Style Footer -->
-  <footer class="mc-footer">
-    <div class="mc-footer__top-stripe">
-      <div class="mc-container mc-footer__stripe-inner">
-        <span class="mc-footer__tagline">CRAFTQUEST · SERVER INSPIRATION FOR VETERAN &amp; FRESH MINECRAFT WORLDS</span>
-        <div class="mc-footer__links-inline">
-          <a href="#quest-forge">Quest Forge</a>
-          <a href="#version-intel">Version Intel</a>
-          <a href="#world-eras">World Eras</a>
-          <a href="#quest-log">Quest Log</a>
-        </div>
-      </div>
-    </div>
-    <div class="mc-footer__body">
-      <div class="mc-container mc-footer__body-inner">
-        <div class="mc-footer__col">
-          <p class="mc-footer__brand">CRAFTQUEST</p>
-          <p class="mc-footer__disclaimer">
-            Unofficial community companion project inspired by Minecraft's design heritage. Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft.
-          </p>
-        </div>
-        <div class="mc-footer__col mc-footer__col--right">
-          <p class="mc-footer__meta-title">LIVE DATA SOURCES</p>
-          <ul class="mc-footer__meta-list">
-            <li><a href="https://piston-meta.mojang.com/mc/game/version_manifest_v2.json" target="_blank" rel="noopener noreferrer">Mojang Version Manifest</a></li>
-            <li><a href="https://minecraft.wiki" target="_blank" rel="noopener noreferrer">Minecraft Wiki</a></li>
-            <li><a href="https://www.minecraft.net/en-us" target="_blank" rel="noopener noreferrer">Official Minecraft.net</a></li>
-          </ul>
-        </div>
-      </div>
-    </div>
-  </footer>
 
   <!-- Native Modal Dialog 1: Full Quest Blueprint -->
   <dialog id="blueprint-dialog" class="mc-dialog" closedby="any" aria-labelledby="blueprint-dialog-title">
@@ -558,19 +366,19 @@
       </div>
       <div id="blueprint-dialog-body" class="mc-dialog__body"></div>
       <div class="mc-dialog__footer">
-        <button type="button" id="blueprint-copy-discord-btn" class="mc-btn-transparent">COPY FOR DISCORD</button>
+        <button type="button" id="blueprint-copy-discord-btn" class="mc-btn-hero mc-btn-hero--discord">COPY FOR DISCORD</button>
         <button type="button" id="blueprint-save-btn" class="mc-btn-hero mc-btn-hero--green">SAVE TO QUEST LOG</button>
       </div>
     </div>
   </dialog>
 
-  <!-- Native Modal Dialog 2: AI Engine & Live Web Settings -->
+  <!-- Native Modal Dialog 2: AI Engine Settings -->
   <dialog id="ai-settings-dialog" class="mc-dialog" closedby="any" aria-labelledby="ai-settings-title">
     <div class="mc-dialog__box">
       <div class="mc-dialog__header">
         <div>
-          <span class="mc-pixel-tag mc-pixel-tag--gold">AI &amp; WEB INTELLIGENCE</span>
-          <h1 id="ai-settings-title" class="mc-dialog__title">AI ENGINE SETTINGS</h1>
+          <span class="mc-pixel-tag mc-pixel-tag--gold">GEMINI AI</span>
+          <h1 id="ai-settings-title" class="mc-dialog__title">AI SETTINGS</h1>
         </div>
         <form method="dialog">
           <button type="submit" class="mc-dialog__close" value="close" aria-label="Close AI settings dialog">✕</button>
@@ -578,50 +386,45 @@
       </div>
       <div class="mc-dialog__body">
         <p class="mc-dialog__lead">
-          Connect a <strong>Gemini API key</strong> from <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">Google AI Studio</a> to switch from built-in templates to live <strong>Gemini 3.8 Flash AI</strong> (truly original, custom ideas every roll) plus background <strong>Nano Banana AI voxel artwork</strong> generated specifically for each quest.
+          Paste a key from <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">Google AI Studio</a> for live Gemini 3.8 Flash quests &amp; background AI voxel art. Stored only in your browser.
         </p>
 
         <div id="ai-status-box" class="mc-bevel-inset">
-          <p id="ai-status-text" style="margin:0;">Checking active engine mode...</p>
+          <p id="ai-status-text" style="margin:0;">Checking mode...</p>
         </div>
 
         <form id="ai-key-form" class="mc-settings-form">
-          <label for="gemini-key-input" class="mc-field-label">YOUR GEMINI API KEY</label>
-          <p id="gemini-key-hint" class="mc-field-hint">
-            Stored only in your own browser and forwarded directly to Gemini on your requests — never saved to any database.
-          </p>
+          <label for="gemini-key-input" class="mc-field-label">GEMINI API KEY</label>
           <input
             type="password"
             id="gemini-key-input"
             class="mc-input"
             autocomplete="off"
-            aria-describedby="gemini-key-hint"
             placeholder="AIza..."
           >
 
           <label class="mc-checkbox-row">
             <input type="checkbox" id="remember-key-checkbox" checked>
-            <span>Remember my API key on this browser</span>
+            <span>Remember key on this browser</span>
           </label>
 
           <label class="mc-checkbox-row">
             <input type="checkbox" id="auto-art-checkbox" checked>
-            <span>Auto-generate custom AI Minecraft voxel artwork in the background for each quest</span>
+            <span>Auto-generate AI voxel artwork</span>
           </label>
 
           <div id="ai-test-result" class="mc-bevel-inset" hidden></div>
 
           <div class="mc-settings-actions">
-            <button type="submit" class="mc-btn-hero mc-btn-hero--green">SAVE &amp; ACTIVATE AI</button>
+            <button type="submit" class="mc-btn-hero mc-btn-hero--green">SAVE &amp; ACTIVATE</button>
             <button type="button" id="test-gemini-key-btn" class="mc-btn-transparent">TEST KEY</button>
-            <button type="button" id="clear-gemini-key-btn" class="mc-btn-transparent">CLEAR KEY</button>
+            <button type="button" id="clear-gemini-key-btn" class="mc-btn-transparent">CLEAR</button>
           </div>
         </form>
       </div>
     </div>
   </dialog>
 
-  <!-- Single centralized polite announcer for toast feedback -->
   <div id="toast-region" class="mc-toast-region" role="status" aria-live="polite" aria-atomic="true"></div>
 
   <script type="module" src="/src/main.js"></script>

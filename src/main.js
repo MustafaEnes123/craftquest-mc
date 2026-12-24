@@ -23,47 +23,17 @@ const IMAGE_MAP = {
   'ocean-dome': '/images/ocean-dome.jpg'
 };
 
-const AGE_ERA_DESCRIPTIONS = {
-  1: {
-    era: 'FRESH FRONTIER',
-    effect: 'Smart foundational landmarks, scenic regional outposts, and clean early storage — skipping basic day-one tutorials.'
-  },
-  2: {
-    era: 'FRESH FRONTIER',
-    effect: 'Expanding your territory with themed districts, scenic bridges, and stylish functional workshops built to last.'
-  },
-  3: {
-    era: 'INDUSTRIAL REALM',
-    effect: 'Basic survival chores hidden. Focusing on Crafter automation, multi-base logistics, and bold architectural centerpieces.'
-  },
-  4: {
-    era: 'INDUSTRIAL REALM',
-    effect: 'Late-midgame focus: hidden factories inside cozy builds, automated rail/postal systems, and upgraded Nether transit.'
-  },
-  5: {
-    era: 'VETERAN LEGACY',
-    effect: 'Starter clichés disabled (no starter huts, generic iron farms, or basic trading boxes). Prioritizing world archaeology, old-base revivals, and unexpected twists.'
-  },
-  6: {
-    era: 'VETERAN LEGACY',
-    effect: 'Starter clichés disabled. Tailored for 5–6 year worlds with Elytra & beacons: secret catacombs, chunk-border storytelling, playable mini-games, and fresh 26.x drop integrations.'
-  },
-  7: {
-    era: 'ELDER CHRONICLE',
-    effect: 'Standard checklists blocked. Focusing on self-imposed no-Elytra expeditions to new frontier chunks, living sanctuaries, and server-wide mysteries.'
-  },
-  8: {
-    era: 'ELDER CHRONICLE',
-    effect: 'Elder server focus: cross-era monuments, high-concept redstone games, and transforming forgotten infrastructure into playable attractions.'
-  },
-  9: {
-    era: 'ELDER CHRONICLE',
-    effect: 'Curated history and bold reinvention: preserving legacy landmarks while pushing modern drop mechanics into untouched territories.'
-  },
-  10: {
-    era: 'ANCIENT RELIC WORLD',
-    effect: 'Every routine survival milestone blocked. Built for decade-old worlds: turning chunk-seam cliffs into canonical lore, museum archives, and hidden ARG treasure hunts.'
-  }
+const AGE_ERA_LABELS = {
+  1: 'FRESH FRONTIER',
+  2: 'FRESH FRONTIER',
+  3: 'INDUSTRIAL REALM',
+  4: 'INDUSTRIAL REALM',
+  5: 'VETERAN LEGACY',
+  6: 'VETERAN LEGACY',
+  7: 'ELDER CHRONICLE',
+  8: 'ELDER CHRONICLE',
+  9: 'ELDER CHRONICLE',
+  10: 'ANCIENT RELIC WORLD'
 };
 
 const PLAYER_LABELS = {
@@ -96,7 +66,7 @@ const state = {
   userGeminiKey: readStoredGeminiKey(),
   rememberKey: Boolean(localStorage.getItem('craftquest_gemini_key') || !sessionStorage.getItem('craftquest_gemini_key')),
   autoGenerateArt: localStorage.getItem('craftquest_auto_art') !== 'false',
-  generatedArtCache: new Map(), // quest.id -> dataUrl
+  generatedArtCache: new Map(),
   renderingArtIds: new Set(),
   artQuotaWarningShown: false,
   currentUser: null,
@@ -127,7 +97,7 @@ function showToast(message) {
   region.appendChild(node);
   setTimeout(() => {
     node.remove();
-  }, 3800);
+  }, 3600);
 }
 
 function hasActiveAiKey() {
@@ -168,44 +138,23 @@ async function handleSignInFlow() {
 }
 
 function updateAiIndicator() {
-  const dot = el('ai-mode-indicator');
+  const dot = el('forge-ai-dot');
+  const microText = el('forge-ai-text');
+  const microBtn = el('forge-connect-ai-btn');
   const statusText = el('ai-status-text');
-  const forgeBanner = el('forge-ai-banner');
-  const forgeBadge = el('forge-ai-badge');
-  const forgeText = el('forge-ai-text');
-  const forgeBtnLabel = el('forge-connect-ai-label');
 
   const liveAi = hasActiveAiKey();
-  dot.classList.toggle('mc-status-square--gold', liveAi);
-
-  if (forgeBanner) {
-    forgeBanner.classList.toggle('mc-ai-callout--active', liveAi);
-    if (liveAi) {
-      forgeBadge.textContent = 'LIVE GEMINI AI ACTIVE';
-      forgeBadge.className = 'mc-pixel-tag mc-pixel-tag--green';
-      forgeText.textContent = state.autoGenerateArt
-        ? 'Gemini 3.8 Flash AI is crafting unique custom quests for every roll and automatically generating custom AI Minecraft voxel artwork in the background!'
-        : 'Gemini 3.8 Flash AI is crafting unique custom quests for every roll (background AI voxel art is set to on-demand).';
-      forgeBtnLabel.textContent = 'AI SETTINGS';
-    } else {
-      forgeBadge.textContent = 'BUILT-IN TEMPLATE MODE';
-      forgeBadge.className = 'mc-pixel-tag mc-pixel-tag--gold';
-      forgeText.textContent =
-        'No Gemini API key connected yet — showing built-in quests & static artwork. Connect your Gemini key (free tier available on Google AI Studio) for unlimited creative AI quests + background AI voxel artwork!';
-      forgeBtnLabel.textContent = 'CONNECT GEMINI AI';
-    }
-  }
+  if (dot) dot.classList.toggle('mc-status-square--active', liveAi);
+  if (microText) microText.textContent = liveAi ? 'Gemini AI' : 'No AI key';
+  if (microBtn) microBtn.textContent = liveAi ? 'Settings' : 'Add Gemini Key';
 
   if (statusText) {
     if (state.userGeminiKey) {
-      statusText.textContent =
-        'LIVE GEMINI 3.8 FLASH AI ACTIVE (Using your personal Gemini key + live Mojang & Minecraft Wiki data + Nano Banana background voxel artwork).';
+      statusText.textContent = 'Active: Gemini 3.8 Flash + background AI voxel artwork.';
     } else if (state.hasServerAiKey) {
-      statusText.textContent =
-        'LIVE GEMINI 3.8 FLASH AI ACTIVE (Server Gemini AI + live Mojang & Minecraft Wiki data + Nano Banana voxel artwork).';
+      statusText.textContent = 'Active: Server Gemini AI + background AI voxel artwork.';
     } else {
-      statusText.textContent =
-        'BUILT-IN TEMPLATE MODE (Live Mojang versions & Minecraft Wiki are synced, but AI generation & AI voxel artwork are off until you paste a Gemini API key below).';
+      statusText.textContent = 'Built-in templates active. Paste a Gemini API key to enable live AI.';
     }
   }
 }
@@ -220,13 +169,12 @@ function syncSliderUI(age) {
   slider.style.setProperty('--attr-max', slider.max || '10');
   slider.style.setProperty('--control-value', String(clamped));
 
-  const info = AGE_ERA_DESCRIPTIONS[clamped] || AGE_ERA_DESCRIPTIONS[6];
+  const era = AGE_ERA_LABELS[clamped] || 'VETERAN LEGACY';
   const yearsLabel = clamped >= 10 ? '10+ YEARS' : clamped === 1 ? '1 YEAR' : `${clamped} YEARS`;
-  slider.setAttribute('aria-valuetext', `${yearsLabel} — ${info.era}`);
+  slider.setAttribute('aria-valuetext', `${yearsLabel} — ${era}`);
 
   el('world-age-number').textContent = yearsLabel;
-  el('world-age-era-badge').textContent = info.era;
-  el('world-age-effect-text').textContent = info.effect;
+  el('world-age-era-badge').textContent = era;
 
   document.querySelectorAll('.mc-age-tick').forEach((btn) => {
     const isMatch = Number(btn.dataset.age) === clamped;
@@ -259,32 +207,17 @@ function renderVersionSelect(catalog) {
   const matching = versions.find((v) => v.id === state.version);
   state.version = matching ? matching.id : versions[0]?.id || (state.edition === 'bedrock' ? '26.70' : '26.4');
   select.value = state.version;
-
-  const sourceLabel =
-    catalog?.source === 'mojang_live'
-      ? 'Synced live from Mojang official manifest & patch notes'
-      : catalog?.source === 'firestore_cache'
-      ? 'Synced from cached Mojang official release manifest'
-      : 'Updated 2026 Minecraft game-drop catalog';
-
-  el('version-sync-meta').textContent = `${sourceLabel} · Latest: ${catalog?.latestRelease || state.version}`;
-
-  const topVer = versions[0];
-  if (topVer) {
-    el('hero-live-version-text').textContent = `Adapted to Minecraft ${state.edition === 'bedrock' ? 'Bedrock' : 'Java'} ${topVer.id} "${topVer.dropName}" (${topVer.releaseDate || '2026'}) + ${versions.length - 1} classic eras`;
-  }
 }
 
 async function loadVersions(edition, forceRefresh = false) {
   const safeEdition = edition === 'bedrock' ? 'bedrock' : 'java';
   if (!forceRefresh && state.versionsByEdition[safeEdition]) {
     renderVersionSelect(state.versionsByEdition[safeEdition]);
-    loadVersionSpotlight(safeEdition, state.version);
     return state.versionsByEdition[safeEdition];
   }
 
   const select = el('mc-version-select');
-  select.innerHTML = `<option value="">Loading ${safeEdition === 'bedrock' ? 'Bedrock' : 'Java'} releases...</option>`;
+  select.innerHTML = `<option value="">Loading ${safeEdition === 'bedrock' ? 'Bedrock' : 'Java'}...</option>`;
 
   try {
     const res = await fetch(`/api/minecraft/versions?edition=${safeEdition}&refresh=${forceRefresh ? '1' : '0'}`);
@@ -293,45 +226,9 @@ async function loadVersions(edition, forceRefresh = false) {
     state.versionsByEdition[safeEdition] = data;
     if (state.edition !== safeEdition) return data;
     renderVersionSelect(data);
-    loadVersionSpotlight(safeEdition, state.version);
-    if (forceRefresh) {
-      showToast(`Synced latest ${safeEdition === 'bedrock' ? 'Bedrock' : 'Java'} versions (Latest: ${data.latestRelease})`);
-    }
     return data;
   } catch {
-    el('version-sync-meta').textContent = 'Using built-in 2026 release catalog';
     return null;
-  }
-}
-
-async function loadVersionSpotlight(edition, version) {
-  try {
-    const res = await fetch(
-      `/api/minecraft/wiki-spotlight?edition=${encodeURIComponent(edition)}&version=${encodeURIComponent(version)}`
-    );
-    if (!res.ok) return;
-    const data = await res.json();
-    const v = data.version;
-    const sp = data.spotlight;
-
-    const editionLabel = edition === 'bedrock' ? 'BEDROCK' : 'JAVA';
-    el('intel-version-badge').textContent = `${editionLabel} ${v.id} · ${String(v.dropName || '').toUpperCase()}`;
-    el('intel-heading').textContent = `VERSION INTEL: ${String(v.dropName || v.id).toUpperCase()}`;
-    el('intel-headline').textContent = v.headline || '';
-    el('intel-art-img').src = IMAGE_MAP[v.imageKey] || IMAGE_MAP['deep-freeze'];
-    el('intel-art-img').alt = `Minecraft ${v.id} ${v.dropName} biome spotlight`;
-    el('intel-sync-pill').textContent = sp?.liveWiki
-      ? 'LIVE MINECRAFT WIKI & MOJANG FEED'
-      : data.source === 'mojang_live'
-      ? 'LIVE MOJANG RELEASE FEED'
-      : 'VERIFIED RELEASE INTEL';
-    el('intel-wiki-extract').textContent = sp?.extract || v.headline || '';
-    el('intel-wiki-link').href = sp?.wikiUrl || 'https://minecraft.wiki';
-
-    const list = el('intel-features-list');
-    list.innerHTML = (v.features || []).map((feat) => `<li>${escapeHtml(feat)}</li>`).join('');
-  } catch {
-    // Keep existing spotlight content gracefully
   }
 }
 
@@ -370,24 +267,20 @@ function renderErasSection() {
       <img src="${escapeHtml(IMAGE_MAP[active.imageKey] || IMAGE_MAP['hero-world'])}" alt="${escapeHtml(active.label)} Minecraft era scene">
       <div class="mc-era-showcase__banner-cap">
         <span class="mc-pixel-tag mc-pixel-tag--gold">${escapeHtml(active.badge)}</span>
-        <h3 class="mc-heading-3" style="margin-top:0.45rem;">${escapeHtml(active.label)} (${escapeHtml(active.shortRange)})</h3>
+        <h3 class="mc-heading-3" style="margin-top:0.4rem;">${escapeHtml(active.label)} (${escapeHtml(active.shortRange)})</h3>
       </div>
     </div>
     <div class="mc-era-showcase__body">
       <p style="margin:0;color:var(--mc-grey-1);">${escapeHtml(active.summary)}</p>
-      <div class="mc-bevel-inset">
-        <p class="mc-field-label" style="margin-bottom:0.4rem;color:var(--mc-green-2);">DESIGN FOCUS FOR THIS ERA</p>
-        <p style="margin:0;font-size:0.9rem;color:var(--mc-grey-2);">${escapeHtml(active.designPhilosophy)}</p>
-      </div>
       <div>
-        <p class="mc-field-label" style="margin-bottom:0.5rem;color:var(--mc-warning-2);">CLICHÉS AUTOMATICALLY FILTERED OUT</p>
+        <p class="mc-field-label" style="margin-bottom:0.45rem;color:var(--mc-warning-2);">CLICHÉS BLOCKED</p>
         <div class="mc-blocked-list">
           ${(active.blockedCliches || []).map((c) => `<span class="mc-blocked-chip">${escapeHtml(c)}</span>`).join('')}
         </div>
       </div>
       <div>
         <button type="button" id="apply-era-roll-btn" class="mc-btn-hero mc-btn-hero--green" data-target-age="${active.minAge === 5 ? 6 : active.minAge}">
-          <span>SET SLIDER TO ${escapeHtml(active.shortRange.toUpperCase())} &amp; ROLL</span>
+          <span>ROLL ${escapeHtml(active.shortRange.toUpperCase())}</span>
           <span class="mc-pixel-chevron mc-pixel-chevron--white" aria-hidden="true"></span>
         </button>
       </div>
@@ -427,8 +320,8 @@ async function generateArtForQuest(quest, { force = false, silent = false } = {}
   if (!quest || !quest.id) return;
   if (!hasActiveAiKey()) {
     if (!silent) {
-      el('ai-settings-dialog').showModal();
-      showToast('Connect your Gemini API key to generate custom AI voxel artwork!');
+      openAiSettingsDialog();
+      showToast('Add a Gemini API key to generate custom AI voxel art.');
     }
     return;
   }
@@ -462,10 +355,10 @@ async function generateArtForQuest(quest, { force = false, silent = false } = {}
       showToast(data?.message || 'Could not generate AI artwork right now.');
     } else if (data?.reason === 'image_quota' && !state.artQuotaWarningShown) {
       state.artQuotaWarningShown = true;
-      showToast('AI text quests active! (AI image generation requires paid credits on your Gemini key.)');
+      showToast('AI text active (AI artwork needs image credits on your Gemini key).');
     }
   } catch {
-    if (!silent) showToast('Image generation timed out — keeping concept artwork.');
+    if (!silent) showToast('Artwork generation timed out.');
   } finally {
     state.renderingArtIds.delete(quest.id);
     renderMissionPack();
@@ -488,20 +381,20 @@ function renderMissionPack() {
     <div class="mc-featured-quest__grid">
       <div class="mc-featured-quest__media">
         <div class="mc-featured-quest__img-wrap">
-          ${isRenderingArt ? '<span class="mc-art-rendering-badge">RENDERING CUSTOM AI VOXEL ART...</span>' : ''}
+          ${isRenderingArt ? '<span class="mc-art-rendering-badge">RENDERING AI ART...</span>' : ''}
           <button type="button" id="render-quest-art-btn" class="mc-art-action-btn" ${isRenderingArt ? 'disabled' : ''}>
-            ${isRenderingArt ? 'RENDERING...' : customArtUrl ? 'REGENERATE AI ART' : aiConnected ? 'RENDER CUSTOM AI ART' : 'ENABLE AI ART'}
+            ${isRenderingArt ? 'RENDERING...' : customArtUrl ? 'NEW AI ART' : aiConnected ? 'RENDER AI ART' : 'AI ART'}
           </button>
           <img src="${escapeHtml(imgSrc)}" alt="${escapeHtml(quest.title)}" class="mc-featured-quest__img">
           <div class="mc-featured-quest__img-overlay">
-            ${customArtUrl ? '<span class="mc-pixel-tag mc-pixel-tag--gold">AI GENERATED VOXEL ART</span>' : ''}
+            ${customArtUrl ? '<span class="mc-pixel-tag mc-pixel-tag--gold">AI ART</span>' : ''}
             <span class="mc-pixel-tag mc-pixel-tag--gold">${escapeHtml(quest.eraLabel)}</span>
             <span class="mc-pixel-tag mc-pixel-tag--green">${escapeHtml(quest.edition.toUpperCase())} ${escapeHtml(quest.version)}</span>
             <span class="mc-pixel-tag mc-pixel-tag--white">${escapeHtml(quest.difficulty)}</span>
           </div>
         </div>
         <div class="mc-featured-quest__why">
-          <p class="mc-featured-quest__why-label">WHY THIS FITS YOUR ${quest.worldAge >= 10 ? '10+ YEAR' : `${quest.worldAge}-YEAR`} WORLD</p>
+          <p class="mc-featured-quest__why-label">WHY IT FITS</p>
           <p>${escapeHtml(quest.whyItFits)}</p>
         </div>
       </div>
@@ -511,7 +404,7 @@ function renderMissionPack() {
           <span class="mc-pixel-tag mc-pixel-tag--dark">${escapeHtml(PLAYER_LABELS[quest.players] || quest.players)}</span>
           <span class="mc-pixel-tag mc-pixel-tag--dark">${escapeHtml(quest.estimatedTime)}</span>
           <span class="mc-pixel-tag ${quest.sourceMode === 'ai_web' ? 'mc-pixel-tag--gold' : 'mc-pixel-tag--dark'}">
-            ${quest.sourceMode === 'ai_web' ? `LIVE AI · ${escapeHtml(quest.aiModel || 'GEMINI')}` : 'BUILT-IN TEMPLATE'}
+            ${quest.sourceMode === 'ai_web' ? `LIVE AI · ${escapeHtml(quest.aiModel || 'GEMINI')}` : 'TEMPLATE'}
           </span>
         </div>
 
@@ -523,31 +416,30 @@ function renderMissionPack() {
         </div>
 
         <div class="mc-steps-box">
-          <p class="mc-steps-box__title">STEP-BY-STEP BLUEPRINT</p>
+          <p class="mc-steps-box__title">BLUEPRINT</p>
           <ol class="mc-step-list">
             ${(quest.steps || []).map((s) => `<li>${escapeHtml(s)}</li>`).join('')}
           </ol>
         </div>
 
         <div class="mc-twist-box">
-          <strong>OPTIONAL VETERAN TWIST</strong>
+          <strong>VETERAN TWIST</strong>
           ${escapeHtml(quest.twist)}
         </div>
 
         <div class="mc-materials-row">
-          <span class="mc-field-label" style="font-size:0.72rem;color:var(--mc-grey-3);">KEY SUPPLIES:</span>
           ${(quest.materials || []).map((m) => `<span class="mc-material-pill">${escapeHtml(m)}</span>`).join('')}
         </div>
 
         <div class="mc-featured-quest__actions">
           <button type="button" id="save-featured-quest-btn" class="mc-btn-hero mc-btn-hero--green">
-            <span>${alreadySaved ? 'SAVED IN QUEST LOG' : 'SAVE TO QUEST LOG'}</span>
+            <span>${alreadySaved ? 'SAVED' : 'SAVE QUEST'}</span>
             <span class="mc-pixel-chevron mc-pixel-chevron--white" aria-hidden="true"></span>
           </button>
           <button type="button" id="open-featured-blueprint-btn" class="mc-btn-transparent">
-            <span>INTERACTIVE CHECKLIST</span>
+            <span>CHECKLIST</span>
           </button>
-          <button type="button" id="copy-featured-discord-btn" class="mc-btn-transparent">
+          <button type="button" id="copy-featured-discord-btn" class="mc-btn-hero mc-btn-hero--discord">
             <span>COPY FOR DISCORD</span>
           </button>
         </div>
@@ -563,7 +455,7 @@ function renderMissionPack() {
   el('copy-featured-discord-btn')?.addEventListener('click', async () => {
     try {
       await navigator.clipboard.writeText(buildDiscordSummary(quest));
-      showToast('Copied Discord-ready quest blueprint to clipboard!');
+      showToast('Copied for Discord!');
     } catch {
       showToast('Could not access clipboard.');
     }
@@ -590,7 +482,7 @@ function renderMissionPack() {
             <p class="mc-news-tile__desc">${escapeHtml(q.tagline)}</p>
             <div class="mc-news-tile__foot">
               <span>${escapeHtml(q.difficulty)} · ${escapeHtml(q.version)}</span>
-              <span>VIEW FULL BLUEPRINT →</span>
+              <span>VIEW →</span>
             </div>
           </div>
         </button>
@@ -641,7 +533,7 @@ async function generateQuests({ surprise = false } = {}) {
         const token = await auth.currentUser.getIdToken();
         headers.Authorization = `Bearer ${token}`;
       } catch {
-        // Proceed without token if refresh fails
+        // Proceed without token
       }
     }
 
@@ -685,17 +577,15 @@ async function generateQuests({ surprise = false } = {}) {
       state.recentTitles = state.recentTitles.slice(-24);
     }
 
-    const ageStr = state.worldAge >= 10 ? '10+ year' : `${state.worldAge}-year`;
+    const ageStr = state.worldAge >= 10 ? '10+Y' : `${state.worldAge}Y`;
     const editionStr = state.edition === 'bedrock' ? 'Bedrock' : 'Java';
-    const eraName = data.era?.label || 'Veteran';
-    const eraPhrase = /world$/i.test(eraName) ? eraName : `${eraName} world`;
-    el('mission-pack-summary').textContent = `${surprise ? 'SURPRISE ROLL · ' : ''}Tailored for a ${ageStr} ${eraPhrase} · ${PLAYER_LABELS[state.players]} · ${editionStr} ${data.versionMeta?.id || state.version} (${data.versionMeta?.dropName || ''})`;
+    el('mission-pack-summary').textContent = `${surprise ? 'SURPRISE · ' : ''}${ageStr} ${data.era?.label || ''} · ${PLAYER_LABELS[state.players]} · ${editionStr} ${data.versionMeta?.id || state.version}`;
 
     const badge = el('engine-mode-badge');
     badge.textContent =
       data.engineUsed === 'ai_web'
-        ? `LIVE AI · ${(data.aiModel || 'GEMINI').toUpperCase()}${data.usedSearchGrounding ? ' + WEB SEARCH' : ''}`
-        : 'BUILT-IN TEMPLATE ENGINE';
+        ? `LIVE AI · ${(data.aiModel || 'GEMINI').toUpperCase()}`
+        : 'TEMPLATES';
     badge.className = data.engineUsed === 'ai_web' ? 'mc-pixel-tag mc-pixel-tag--gold' : 'mc-pixel-tag mc-pixel-tag--dark';
 
     if (data.aiWarning) {
@@ -705,7 +595,6 @@ async function generateQuests({ surprise = false } = {}) {
 
     renderMissionPack();
 
-    // Automatically trigger background AI voxel image generation for the featured quest when Gemini AI is active!
     if (hasActiveAiKey() && state.autoGenerateArt && state.currentPack[0]) {
       generateArtForQuest(state.currentPack[0], { force: false, silent: true });
     }
@@ -728,15 +617,15 @@ async function handleSaveQuest(quest, initialStatus = 'saved') {
 
   const existing = state.savedQuests.find((q) => q.title === quest.title);
   if (existing) {
-    showToast('This quest is already in your Server Quest Log!');
+    showToast('Already in your Quest Log!');
     return;
   }
 
   try {
     await saveQuestForUser(quest, user, initialStatus);
-    showToast(`Saved "${quest.title}" to your Quest Log!`);
+    showToast(`Saved "${quest.title}"!`);
   } catch {
-    showToast('Failed to save quest. Please check your connection and try again.');
+    showToast('Failed to save quest.');
   }
 }
 
@@ -746,18 +635,18 @@ function openBlueprintDialog(quest, savedRecord = null) {
   const active = state.activeBlueprintQuest;
   const checkedSet = new Set(Array.isArray(active.completedSteps) ? active.completedSteps : []);
 
-  el('blueprint-dialog-badge').textContent = `${String(active.edition || 'java').toUpperCase()} ${active.version} · ${active.eraLabel || 'QUEST'}`;
+  el('blueprint-dialog-badge').textContent = `${String(active.edition || 'java').toUpperCase()} ${active.version}`;
   el('blueprint-dialog-title').textContent = active.title;
 
   const body = el('blueprint-dialog-body');
   body.innerHTML = `
     <p class="mc-dialog__lead">${escapeHtml(active.tagline)}</p>
     <div class="mc-bevel-inset">
-      <p class="mc-field-label" style="color:var(--mc-gold-2);margin-bottom:0.35rem;">WHY IT FITS YOUR WORLD</p>
-      <p style="margin:0;font-size:0.9rem;color:var(--mc-grey-1);">${escapeHtml(active.whyItFits)}</p>
+      <p class="mc-field-label" style="color:var(--mc-gold-2);margin-bottom:0.3rem;">WHY IT FITS</p>
+      <p style="margin:0;font-size:0.88rem;color:var(--mc-grey-1);">${escapeHtml(active.whyItFits)}</p>
     </div>
     <div>
-      <p class="mc-field-label" style="margin-bottom:0.55rem;color:var(--mc-green-2);">INTERACTIVE STEP CHECKLIST</p>
+      <p class="mc-field-label" style="margin-bottom:0.5rem;color:var(--mc-green-2);">CHECKLIST</p>
       <ul class="mc-checklist">
         ${(active.steps || [])
           .map(
@@ -778,7 +667,6 @@ function openBlueprintDialog(quest, savedRecord = null) {
       ${escapeHtml(active.twist)}
     </div>
     <div class="mc-materials-row">
-      <span class="mc-field-label" style="font-size:0.72rem;color:var(--mc-grey-3);">SUPPLIES:</span>
       ${(active.materials || []).map((m) => `<span class="mc-material-pill">${escapeHtml(m)}</span>`).join('')}
     </div>
   `;
@@ -813,11 +701,11 @@ function openBlueprintDialog(quest, savedRecord = null) {
     saveBtn.onclick = async () => {
       const nextStatus = savedRecord.status === 'completed' ? 'in_progress' : 'completed';
       await updateQuestRecord(savedRecord.id, { status: nextStatus });
-      showToast(nextStatus === 'completed' ? 'Quest marked Completed!' : 'Quest moved to In Progress.');
+      showToast(nextStatus === 'completed' ? 'Quest completed!' : 'Moved to In Progress.');
       dialog.close('updated');
     };
   } else {
-    saveBtn.textContent = 'SAVE TO QUEST LOG';
+    saveBtn.textContent = 'SAVE QUEST';
     saveBtn.onclick = async () => {
       await handleSaveQuest(active);
       dialog.close('saved');
@@ -826,7 +714,7 @@ function openBlueprintDialog(quest, savedRecord = null) {
 
   el('blueprint-copy-discord-btn').onclick = async () => {
     await navigator.clipboard.writeText(buildDiscordSummary(active)).catch(() => {});
-    showToast('Copied Discord quest summary!');
+    showToast('Copied for Discord!');
   };
 
   dialog.showModal();
@@ -838,7 +726,6 @@ function renderAuthAndQuestLog() {
   const signedOutBox = el('quest-log-signed-out');
   const logList = el('quest-log-list');
   const filterBar = el('log-filter-bar');
-  const countBadge = el('nav-log-count');
 
   if (!user) {
     authSlot.innerHTML = `
@@ -854,7 +741,6 @@ function renderAuthAndQuestLog() {
     signedOutBox.hidden = false;
     logList.hidden = true;
     filterBar.hidden = true;
-    countBadge.hidden = true;
     return;
   }
 
@@ -874,9 +760,6 @@ function renderAuthAndQuestLog() {
   filterBar.hidden = false;
   logList.hidden = false;
 
-  countBadge.hidden = state.savedQuests.length === 0;
-  countBadge.textContent = String(state.savedQuests.length);
-
   const filtered =
     state.logFilter === 'all'
       ? state.savedQuests
@@ -886,7 +769,7 @@ function renderAuthAndQuestLog() {
     logList.innerHTML = `
       <div class="mc-log-empty" style="grid-column:1 / -1;">
         <p style="margin:0;color:var(--mc-grey-2);">
-          ${state.savedQuests.length === 0 ? 'No saved quests yet. Hit "Save to Quest Log" on any blueprint above to start tracking your server projects!' : 'No quests match this filter.'}
+          ${state.savedQuests.length === 0 ? 'No saved quests yet.' : 'No quests match this filter.'}
         </p>
       </div>
     `;
@@ -911,12 +794,11 @@ function renderAuthAndQuestLog() {
             <span class="mc-log-card__meta">${escapeHtml(String(q.edition || 'java').toUpperCase())} ${escapeHtml(q.version)} · ${q.worldAge >= 10 ? '10+Y' : `${q.worldAge}Y`}</span>
           </div>
           <h3 class="mc-log-card__title">${escapeHtml(q.title)}</h3>
-          <p class="mc-log-card__meta">${escapeHtml(q.tagline)}</p>
-          <p class="mc-log-card__meta">Checklist: ${doneSteps}/${totalSteps} steps</p>
+          <p class="mc-log-card__meta">${doneSteps}/${totalSteps} steps</p>
           <div class="mc-log-card__actions">
-            <button type="button" class="mc-mini-btn" data-open-log-id="${escapeHtml(q.id)}">OPEN CHECKLIST</button>
+            <button type="button" class="mc-mini-btn" data-open-log-id="${escapeHtml(q.id)}">CHECKLIST</button>
             <button type="button" class="mc-mini-btn" data-toggle-status-id="${escapeHtml(q.id)}">
-              ${q.status === 'completed' ? 'REOPEN' : 'MARK DONE'}
+              ${q.status === 'completed' ? 'REOPEN' : 'DONE'}
             </button>
             <button type="button" class="mc-mini-btn mc-mini-btn--danger" data-delete-log-id="${escapeHtml(q.id)}">DELETE</button>
           </div>
@@ -938,14 +820,14 @@ function renderAuthAndQuestLog() {
       if (!rec) return;
       const next = rec.status === 'completed' ? 'in_progress' : 'completed';
       await updateQuestRecord(rec.id, { status: next });
-      showToast(next === 'completed' ? 'Marked completed! Excluded from future rolls.' : 'Quest reopened.');
+      showToast(next === 'completed' ? 'Marked done!' : 'Reopened.');
     });
   });
 
   logList.querySelectorAll('[data-delete-log-id]').forEach((btn) => {
     btn.addEventListener('click', async () => {
       await deleteQuestRecord(btn.dataset.deleteLogId);
-      showToast('Removed quest from your Quest Log.');
+      showToast('Deleted quest.');
     });
   });
 }
@@ -1022,11 +904,6 @@ async function init() {
 
   el('mc-version-select').addEventListener('change', (e) => {
     state.version = e.target.value;
-    loadVersionSpotlight(state.edition, state.version);
-  });
-
-  el('refresh-versions-btn').addEventListener('click', () => {
-    loadVersions(state.edition, true);
   });
 
   el('custom-world-note').addEventListener('input', (e) => {
@@ -1053,20 +930,13 @@ async function init() {
     generateQuests({ surprise: false });
   });
 
-  el('roll-version-spotlight-btn').addEventListener('click', () => {
-    el('mission-pack').scrollIntoView({ behavior: 'smooth' });
-    generateQuests({ surprise: false });
-  });
-
-  // AI Engine Settings dialog triggers
-  el('open-ai-settings-btn').addEventListener('click', openAiSettingsDialog);
   el('forge-connect-ai-btn').addEventListener('click', openAiSettingsDialog);
 
   el('test-gemini-key-btn').addEventListener('click', async () => {
     const key = el('gemini-key-input').value.trim();
     const box = el('ai-test-result');
     box.hidden = false;
-    box.textContent = 'Testing connection to Gemini 3.8 Flash...';
+    box.textContent = 'Testing Gemini 3.8 Flash...';
     try {
       const res = await fetch('/api/ai/test', {
         method: 'POST',
@@ -1078,7 +948,7 @@ async function init() {
       const data = await res.json();
       box.textContent = data.ok ? `✓ ${data.message}` : `✕ ${data.message}`;
     } catch {
-      box.textContent = '✕ Could not reach the backend to test key.';
+      box.textContent = '✕ Could not reach server.';
     }
   });
 
@@ -1100,9 +970,9 @@ async function init() {
     if (key) {
       if (remember) localStorage.setItem('craftquest_gemini_key', key);
       else sessionStorage.setItem('craftquest_gemini_key', key);
-      showToast('Gemini 3.8 Flash AI activated! Rolling fresh custom quests now...');
+      showToast('Gemini AI active! Generating fresh quests...');
     } else {
-      showToast('Switched back to Built-In Template Mode.');
+      showToast('Switched to templates.');
     }
 
     updateAiIndicator();
@@ -1121,7 +991,7 @@ async function init() {
     sessionStorage.removeItem('craftquest_gemini_key');
     el('ai-test-result').hidden = true;
     updateAiIndicator();
-    showToast('Cleared Gemini API key.');
+    showToast('Cleared API key.');
   });
 
   el('log-signin-btn').addEventListener('click', handleSignInFlow);
@@ -1158,7 +1028,7 @@ async function init() {
         renderMissionPack();
       },
       () => {
-        showToast('Could not sync Quest Log permissions.');
+        showToast('Could not sync Quest Log.');
       }
     );
   });
@@ -1173,6 +1043,7 @@ async function init() {
   updateAiIndicator();
   renderErasSection();
 
+  // Live Mojang version sync runs silently in background
   await loadVersions(state.edition, false);
   await generateQuests({ surprise: false });
 }
